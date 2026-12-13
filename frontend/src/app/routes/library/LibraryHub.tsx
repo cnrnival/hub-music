@@ -11,10 +11,10 @@ import { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import {
   Music,
-  Heart,
+  Disc,
   ListMusic,
   User,
-  Album,
+  Mic,
   Clock,
   Plus,
   Filter,
@@ -23,27 +23,23 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { Button } from '@/ui/button';
-import { Card } from '@/ui/card';
 import { Badge } from '@/ui/badge';
-import { Avatar } from '@/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/ui/dropdown-menu';
 import { useLibraryStore } from '@/state/libraryStore';
-import { useAuth } from '@/hooks/auth/useAuth';
 import { usePlayer } from '@/hooks/player/usePlayer';
 
 const libraryTabs = [
-  { id: 'tracks' as const, label: 'Faixas', icon: Music, countKey: 'tracks' },
-  { id: 'albums' as const, label: 'Álbuns', icon: Album, countKey: 'albums' },
-  { id: 'artists' as const, label: 'Artistas', icon: User, countKey: 'artists' },
-  { id: 'playlists' as const, label: 'Playlists', icon: ListMusic, countKey: 'playlists' },
-  { id: 'episodes' as const, label: 'Episódios', icon: Album, countKey: 'episodes' },
-  { id: 'recents' as const, label: 'Recentes', icon: Clock, countKey: 'recents' },
+  { id: 'tracks' as const, label: 'Faixas', icon: Music },
+  { id: 'albums' as const, label: 'Álbuns', icon: Disc },
+  { id: 'artists' as const, label: 'Artistas', icon: User },
+  { id: 'playlists' as const, label: 'Playlists', icon: ListMusic },
+  { id: 'episodes' as const, label: 'Episódios', icon: Mic },
+  { id: 'recents' as const, label: 'Recentes', icon: Clock },
 ];
 
 export function LibraryHub() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
   const { activeTab, setActiveTab, viewMode, setViewMode, sortBy, setSortBy, sortOrder, setSortOrder, filters, setFilters, clearFilters } = useLibraryStore();
   const { play } = usePlayer();
   const [showSortMenu, setShowSortMenu] = useState(false);
@@ -55,38 +51,6 @@ export function LibraryHub() {
 
   // Sync with URL
   // Note: In a real app, you'd use useEffect to sync with router
-
-  if (!user) {
-    return (
-      <div className="max-w-2xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-text-primary">Biblioteca</h1>
-            <p className="text-text-secondary">Suas músicas, playlists e artistas favoritos</p>
-          </div>
-        </div>
-
-        <Card className="p-8 space-y-6 text-center">
-          <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-primary/20 to-primary-light/20 flex items-center justify-center">
-            <Music className="w-10 h-10 text-primary" />
-          </div>
-          <h2 className="text-heading-md font-bold">Bem-vindo à sua biblioteca</h2>
-          <p className="text-text-secondary">
-            Faça login para acessar suas faixas, playlists e músicas curtidas.
-          </p>
-          <div className="flex items-center justify-center gap-3 pt-4">
-            <Button size="lg" onClick={() => window.location.href = '/login'}>
-              <Plus className="w-4 h-4 mr-2" />
-              Entrar
-            </Button>
-            <Button variant="secondary" size="lg" onClick={() => window.location.href = '/register'}>
-              Criar conta
-            </Button>
-          </div>
-        </Card>
-      </div>
-    );
-  }
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
@@ -134,9 +98,6 @@ export function LibraryHub() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={() => window.location.href = '/upload'}>
-                <Music className="w-4 h-4 mr-2" /> Nova faixa
-              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => window.location.href = '/playlist/create'}>
                 <ListMusic className="w-4 h-4 mr-2" /> Nova playlist
               </DropdownMenuItem>
@@ -267,4 +228,4 @@ export function LibraryHub() {
       </div>
     </div>
   );
-}export default LibraryHub;
+}

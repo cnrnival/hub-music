@@ -31,7 +31,8 @@ export async function authMiddleware(
       }
     } else {
       // Use the built-in jwtVerify which reads from cookie
-      await request.jwtVerify<{ userId: string }>();
+      const decoded = await request.jwtVerify<{ userId: string }>();
+      (request as any).user = { id: decoded.userId };
     }
   } catch (err) {
     // Check if it's a token expiration

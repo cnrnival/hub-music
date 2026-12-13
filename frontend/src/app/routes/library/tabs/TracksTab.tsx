@@ -19,6 +19,7 @@ import { TrackSkeleton } from '@/components/track/TrackSkeleton';
 import { EmptyState } from '@/common/EmptyState';
 import { Plus, Music, Heart } from 'lucide-react';
 import { Button } from '@/ui/button';
+import { LibraryLoginPrompt } from '../LibraryLoginPrompt';
 
 export function TracksTab() {
   const { user } = useAuth();
@@ -60,6 +61,10 @@ export function TracksTab() {
     }
   };
 
+  if (!user) {
+    return <LibraryLoginPrompt />;
+  }
+
   if (isLoading) {
     return (
       <div className={viewMode === 'grid' ? 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-4' : 'space-y-2'}>
@@ -88,9 +93,9 @@ export function TracksTab() {
         title={filters.search ? `Nenhuma faixa encontrada para "${filters.search}"` : 'Você ainda não enviou nenhuma faixa'}
         description={filters.search ? 'Tente buscar com outros termos' : 'Comece enviando sua primeira música'}
         action={!filters.search && (
-          <Button onClick={() => window.location.href = '/upload'}>
+          <Button onClick={() => window.location.href = '/search'}>
             <Plus className="w-4 h-4 mr-2" />
-            Enviar primeira faixa
+            Explorar músicas
           </Button>
         )}
       />
@@ -128,4 +133,4 @@ export function TracksTab() {
       )}
     </div>
   );
-}export default TracksTab;
+}

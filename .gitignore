@@ -59,3 +59,6 @@ coverage/
 
 # Prisma
 prisma/migrations/*.sql  # se usar migrações SQL customizadas
+
+# Postgres local de desenvolvimento
+backend/.pgdata/

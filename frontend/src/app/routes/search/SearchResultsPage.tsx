@@ -28,7 +28,6 @@ import { ArtistSkeleton } from '@/components/artist/ArtistSkeleton';
 import { AlbumSkeleton } from '@/components/album/AlbumSkeleton';
 import { PlaylistSkeleton } from '@/components/playlist/PlaylistSkeleton';
 import { EmptyState } from '@/common/EmptyState';
-import { useSearch } from '@/hooks/data/useSearch';
 import { useSearchStore } from '@/state/searchStore';
 import { useLibraryStore } from '@/state/libraryStore';
 
@@ -65,7 +64,6 @@ export function SearchResultsPage() {
   const [albumsPage, setAlbumsPage] = useState(1);
   const [playlistsPage, setPlaylistsPage] = useState(1);
 
-  const { unifiedSearch, searchTracks, searchArtists, searchAlbums, searchPlaylists } = useSearch();
   const { addRecentSearch } = useSearchStore();
   const { viewMode: libraryViewMode, setViewMode: setLibraryViewMode } = useLibraryStore();
 

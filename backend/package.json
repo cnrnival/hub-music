@@ -12,6 +12,7 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
+    "db:local": "tsx scripts/local-db.ts",
     "lint": "eslint src --ext .ts",
     "test": "vitest run",
     "test:watch": "vitest"
@@ -37,6 +38,7 @@
     "@types/dotenv": "^6.1.1",
     "@types/node": "^20.11.0",
     "@types/supertest": "^6.0.2",
+    "embedded-postgres": "^19.0.0-beta.20",
     "prisma": "^5.10.0",
     "supertest": "^6.3.4",
     "tsx": "^4.7.0",
@@ -45,5 +47,8 @@
   },
   "engines": {
     "node": ">=20.0.0"
-  }
+  },
+  "trustedDependencies": [
+    "@embedded-postgres/windows-x64"
+  ]
 }

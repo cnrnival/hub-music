@@ -39,10 +39,9 @@ const mainNavItems = [
 ];
 
 const librarySections = [
-  { path: '/library/tracks', icon: Heart, label: 'Curtidas' },
+  { path: '/library/tracks', icon: Music, label: 'Faixas' },
   { path: '/library/playlists', icon: ListMusic, label: 'Playlists' },
   { path: '/library/artists', icon: User, label: 'Artistas' },
-  { path: '/library/albums', icon: ListMusic, label: 'Álbuns' },
 ];
 
 interface SidebarProps {
@@ -178,7 +177,7 @@ export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile
           {/* Create playlist */}
           {!collapsed && (
             <NavLink
-              to="/upload"
+              to="/playlist/create"
               onClick={onCloseMobile}
               className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-text-secondary hover:text-primary hover:bg-primary/10"
             >

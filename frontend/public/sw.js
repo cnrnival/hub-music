@@ -3,11 +3,11 @@
  * Offline support and caching strategies
  */
 
-const CACHE_NAME = 'hub-music-v1';
-const STATIC_CACHE = 'hub-music-static-v1';
-const DYNAMIC_CACHE = 'hub-music-dynamic-v1';
-const IMAGE_CACHE = 'hub-music-images-v1';
-const AUDIO_CACHE = 'hub-music-audio-v1';
+const CACHE_NAME = 'hub-music-v2';
+const STATIC_CACHE = 'hub-music-static-v2';
+const DYNAMIC_CACHE = 'hub-music-dynamic-v2';
+const IMAGE_CACHE = 'hub-music-images-v2';
+const AUDIO_CACHE = 'hub-music-audio-v2';
 
 // Assets to cache on install
 const STATIC_ASSETS = [
@@ -106,6 +106,9 @@ self.addEventListener('activate', (event) => {
 
 // Fetch event
 self.addEventListener('fetch', (event) => {
+  // In local development, bypass the cache to avoid stale modules.
+  const host = self.location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1') return;
   const { request } = event;
   const url = new URL(request.url);
 

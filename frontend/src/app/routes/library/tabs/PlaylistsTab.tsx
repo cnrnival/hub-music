@@ -19,6 +19,7 @@ import { PlaylistSkeleton } from '@/components/playlist/PlaylistSkeleton';
 import { EmptyState } from '@/common/EmptyState';
 import { Plus, ListMusic } from 'lucide-react';
 import { Button } from '@/ui/button';
+import { LibraryLoginPrompt } from '../LibraryLoginPrompt';
 
 export function PlaylistsTab() {
   const { user } = useAuth();
@@ -57,6 +58,10 @@ export function PlaylistsTab() {
       fetchNextPage();
     }
   };
+
+  if (!user) {
+    return <LibraryLoginPrompt />;
+  }
 
   if (isLoading) {
     return (
@@ -125,4 +130,4 @@ export function PlaylistsTab() {
       )}
     </div>
   );
-}export default PlaylistsTab;
+}

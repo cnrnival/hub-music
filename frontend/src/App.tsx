@@ -21,7 +21,7 @@ import PlaylistPage from './app/routes/playlist/PlaylistPage';
 import PlaylistEditor from './app/routes/playlist/PlaylistEditor';
 import ShowPage from './app/routes/show/ShowPage';
 import EpisodePage from './app/routes/episode/EpisodePage';
-import LibraryHub from './app/routes/library/LibraryHub';
+import { LibraryHub } from './app/routes/library/LibraryHub';
 import { TracksTab } from './app/routes/library/tabs/TracksTab';
 import { AlbumsTab } from './app/routes/library/tabs/AlbumsTab';
 import { ArtistsTab } from './app/routes/library/tabs/ArtistsTab';

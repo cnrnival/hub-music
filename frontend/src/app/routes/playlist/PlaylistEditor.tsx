@@ -29,7 +29,7 @@ import { TrackRow } from '@/components/track/TrackRow';
 import { TrackSkeleton } from '@/components/track/TrackSkeleton';
 import { usePlayerStore } from '@/state/playerStore';
 import { usePlaylist, usePlaylistTracks, useCreatePlaylist, useUpdatePlaylist, useAddPlaylistTracks, useRemovePlaylistTracks, useReorderPlaylistTracks, useUploadPlaylistCover } from '@/hooks/data/usePlaylists';
-import { useSearch } from '@/hooks/data/useSearch';
+import { api } from '@/lib/api';
 import { formatDuration, formatNumber } from '@/lib/utils';
 import { cn } from '@/lib/utils';
 
@@ -93,7 +93,6 @@ export function PlaylistEditor({ playlistId: propPlaylistId }: PlaylistEditorPro
   const { mutate: removeTracks } = useRemovePlaylistTracks();
   const { mutate: reorderTracks } = useReorderPlaylistTracks();
   const { mutate: uploadCover } = useUploadPlaylistCover();
-  const { unifiedSearch } = useSearch();
 
   // Load existing playlist data
   useEffect(() => {
@@ -177,13 +176,13 @@ export function PlaylistEditor({ playlistId: propPlaylistId }: PlaylistEditorPro
 
     setSearchQuery(query);
     try {
-      const results = await unifiedSearch(query, { limit: 20, types: ['track'] });
-      setSearchResults(results.tracks || []);
+      const response = await api.search({ q: query, source: 'local', limit: 20 });
+      setSearchResults(response.data?.local?.tracks ?? []);
       setShowSearchResults(true);
     } catch (error) {
       console.error('Search failed:', error);
     }
-  }, [unifiedSearch]);
+  }, []);
 
   // Add track to playlist
   const handleAddTrack = (track: any) => {

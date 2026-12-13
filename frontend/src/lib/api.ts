@@ -8,12 +8,10 @@
 
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL;
-const API_BASE = API_URL || 'http://localhost:3000';
-
-if (!API_URL) {
-  console.warn('[API] VITE_API_URL não configurada. Usando http://localhost:3000.');
-}
+// Vazio = mesmo domínio (em dev, o proxy do Vite encaminha /api para a API).
+// Empty = same origin (in dev, the Vite proxy forwards /api to the API).
+const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
+const API_BASE = API_URL;
 
 class ApiClient {
   private client: AxiosInstance;

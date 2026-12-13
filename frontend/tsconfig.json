@@ -23,9 +23,6 @@
       "@/state/*": ["src/app/state/*"],
       "@/hooks/*": ["src/app/hooks/*"],
       "@/lib/*": ["src/lib/*"],
-      "@/app/lib/*": ["src/app/lib/*"],
-      "@/pages/*": ["src/pages/*"],
-      "@/hooks-root/*": ["src/hooks/*"],
       "@/*": ["src/*"]
     },
     "types": ["vite/client"]

@@ -73,7 +73,7 @@ export function NotFoundPage() {
               </li>
               <li className="flex items-center gap-3">
                 <RotateCcw className="w-5 h-5 text-primary flex-shrink-0" />
-                <Link to="/library/recents" className="hover:text-primary transition-colors">Ver seu histórico recente</Link>
+                <Link to="/library/tracks" className="hover:text-primary transition-colors">Ver seu histórico recente</Link>
               </li>
               <li className="flex items-center gap-3">
                 <Sparkles className="w-5 h-5 text-primary flex-shrink-0" />

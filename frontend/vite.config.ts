@@ -6,6 +6,7 @@ import path from 'path';
 export default defineConfig({
   plugins: [react()],
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: [
       { find: '@/components', replacement: path.resolve(__dirname, './src/app/components') },
       { find: '@/ui', replacement: path.resolve(__dirname, './src/components/ui') },
@@ -13,9 +14,6 @@ export default defineConfig({
       { find: '@/state', replacement: path.resolve(__dirname, './src/app/state') },
       { find: '@/hooks', replacement: path.resolve(__dirname, './src/app/hooks') },
       { find: '@/lib', replacement: path.resolve(__dirname, './src/lib') },
-      { find: '@/app/lib', replacement: path.resolve(__dirname, './src/app/lib') },
-      { find: '@/pages', replacement: path.resolve(__dirname, './src/pages') },
-      { find: '@/hooks-root', replacement: path.resolve(__dirname, './src/hooks') },
       { find: '@@', replacement: path.resolve(__dirname, './src') },
     ],
   },
@@ -35,6 +33,9 @@ export default defineConfig({
       },
     },
     chunkSizeWarningLimit: 1000,
+  },
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'zustand'],
   },
   server: {
     port: 5173,

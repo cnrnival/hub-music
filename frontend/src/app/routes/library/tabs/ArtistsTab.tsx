@@ -18,6 +18,7 @@ import { ArtistSkeleton } from '@/components/artist/ArtistSkeleton';
 import { EmptyState } from '@/common/EmptyState';
 import { Plus, User, UserPlus } from 'lucide-react';
 import { Button } from '@/ui/button';
+import { LibraryLoginPrompt } from '../LibraryLoginPrompt';
 
 export function ArtistsTab() {
   const { user } = useAuth();
@@ -27,7 +28,7 @@ export function ArtistsTab() {
     queryKey: ['library', 'artists', user?.id, filters, sortBy, sortOrder],
     queryFn: async ({ pageParam = 1 }) => {
       const response = await api.axios.get(`/users/${user?.id}/following`, {
-        params: { page: pageParam, limit: 50, type: 'artist', q: filters.search },
+        params: { page: pageParam, limit: 50 },
       });
       return response.data;
     },
@@ -41,13 +42,17 @@ export function ArtistsTab() {
     initialPageParam: 1,
   });
 
-  const artists = useMemo(() => data?.pages.flatMap((page) => page.artists) || [], [data]);
+  const artists = useMemo(() => data?.pages.flatMap((page) => page.following || []) || [], [data]);
 
   const handleLoadMore = () => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
   };
+
+  if (!user) {
+    return <LibraryLoginPrompt />;
+  }
 
   if (isLoading) {
     return (
@@ -116,4 +121,4 @@ export function ArtistsTab() {
       )}
     </div>
   );
-}export default ArtistsTab;
+}

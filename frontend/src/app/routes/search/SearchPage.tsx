@@ -8,14 +8,13 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, Clock, TrendingUp, Music, User, ListMusic, PlayCircle, Mic, ChevronRight, Disc } from 'lucide-react';
+import { Search, X, Clock, TrendingUp, Music, User, ListMusic, PlayCircle, Mic, ChevronRight, Disc, Heart } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { ScrollArea } from '@/ui/scroll-area';
 import { Avatar } from '@/ui/avatar';
 import { Badge } from '@/ui/badge';
 import { useSearchStore } from '@/state/searchStore';
-import { useSearch } from '@/hooks/data/useSearch';
 
 interface SearchSuggestion {
   type: 'track' | 'artist' | 'album' | 'playlist' | 'show' | 'query';
@@ -37,15 +36,12 @@ export function SearchPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
 
-  const { searchSuggestions, trendingSearches } = useSearch();
   const { recentSearches: storeRecentSearches, addRecentSearch, clearRecentSearches } = useSearchStore();
 
   // Load recent searches and trending on mount
   useEffect(() => {
     setRecentSearches(storeRecentSearches);
-    // Fetch trending searches
-    trendingSearches({ enabled: true });
-  }, [storeRecentSearches, trendingSearches]);
+  }, [storeRecentSearches]);
 
   // Debounced search suggestions
   useEffect(() => {
@@ -326,9 +322,9 @@ export function SearchPage() {
                 { label: 'Álbuns', icon: Disc, href: '/search/albums' },
                 { label: 'Playlists', icon: ListMusic, href: '/search/playlists' },
                 { label: 'Podcasts', icon: Mic, href: '/search/shows' },
-                { label: 'Gêneros', icon: <Music className="w-5 h-5" />, href: '/search/genres' },
-                { label: 'Humores', icon: <Heart className="w-5 h-5" />, href: '/search/moods' },
-                { label: 'Décadas', icon: <Clock className="w-5 h-5" />, href: '/search/decades' },
+                { label: 'Gêneros', icon: Music, href: '/search/genres' },
+                { label: 'Humores', icon: Heart, href: '/search/moods' },
+                { label: 'Décadas', icon: Clock, href: '/search/decades' },
               ].map((cat) => (
                 <button
                   key={cat.label}
@@ -336,7 +332,7 @@ export function SearchPage() {
                   className="card-hover p-4 flex flex-col items-center gap-3 text-center"
                 >
                   <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                    {cat.icon}
+                    <cat.icon className="w-5 h-5" />
                   </div>
                   <span className="font-medium text-text-primary">{cat.label}</span>
                 </button>
@@ -349,4 +345,4 @@ export function SearchPage() {
   );
 }
 
-import { Heart } from 'lucide-react';export default SearchPage;
+export default SearchPage;
