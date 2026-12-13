@@ -7,7 +7,7 @@
  */
 
 import { formatNumber } from '@/lib/utils';
-import { Play, Heart, MoreHorizontal, ListMusic, Edit, Trash2 } from 'lucide-react';
+import { Play, Heart, MoreHorizontal, ListMusic, Plus, Edit, Trash2 } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Badge } from '@/ui/badge';
 import { Avatar } from '@/ui/avatar';

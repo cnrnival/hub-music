@@ -7,7 +7,7 @@
  */
 
 import { artistName, cn, formatDuration } from '@/lib/utils';
-import { Play, Heart, MoreHorizontal, Clock, Share2, Trash2 } from 'lucide-react';
+import { Play, Heart, MoreHorizontal, Clock, Plus, Share2, Trash2 } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Badge } from '@/ui/badge';
 import { Avatar } from '@/ui/avatar';
@@ -23,8 +23,7 @@ interface TrackRowProps {
 }
 
 export function TrackRow({ track, index, variant = 'default', onPlay, onClick }: TrackRowProps) {
-  const { queue, currentTrack, isPlaying } = usePlayerStore();
-  const isInQueue = queue.some((q) => q.track.id === track.id);
+  const { currentTrack, isPlaying } = usePlayerStore();
   const isCurrentTrack = currentTrack?.id === track.id;
   const isCurrentAndPlaying = isCurrentTrack && isPlaying;
 
@@ -35,9 +34,9 @@ export function TrackRow({ track, index, variant = 'default', onPlay, onClick }:
 
   const rowClasses = cn(
     'group flex items-center gap-3 px-3 py-2 rounded-md transition-colors',
-    'hover:bg-white/10',
+    'hover:bg-background-hover',
     variant === 'compact' && 'py-1.5',
-    isCurrentTrack && 'bg-white/5'
+    isCurrentTrack && 'bg-background-hover/50'
   );
 
   return (

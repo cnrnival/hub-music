@@ -51,7 +51,6 @@ interface SidebarProps {
 export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile }: SidebarProps) {
   const location = useLocation();
   const { user, logout } = useAuth();
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   const isActive = (path: string) => location.pathname.startsWith(path);
 
