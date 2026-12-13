@@ -23,6 +23,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       primary: 'bg-primary text-black hover:bg-primary-light active:bg-primary-dark',
       secondary: 'bg-transparent text-text-primary border border-[#727272] hover:border-text-primary',
       ghost: 'bg-transparent text-text-secondary hover:text-text-primary',
+      outline: 'bg-transparent text-text-primary border border-border hover:bg-background-hover',
       danger: 'bg-error/20 text-error hover:bg-error/30',
       icon: 'p-2 rounded-full'
     };

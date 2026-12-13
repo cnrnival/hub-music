@@ -7,10 +7,11 @@
  */
 
 import { formatNumber } from '@/lib/utils';
-import { Play, Heart, MoreHorizontal, Music, Calendar, Plus, Share2, Edit, Trash2 } from 'lucide-react';
+import { Play, Heart, MoreHorizontal, Music, Calendar, Share2, Edit, Trash2 } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Badge } from '@/ui/badge';
 import { Avatar } from '@/ui/avatar';
+import { Card } from '@/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/ui/dropdown-menu';
 
 interface AlbumCardProps {
@@ -34,7 +35,7 @@ export function AlbumCard({ album, onPlay, onClick }: AlbumCardProps) {
   const trackCount = album._count?.tracks || album.tracks?.length || 0;
 
   return (
-    <article className="card-interactive group" onClick={handleClick} tabIndex={0} role="button" onKeyDown={(e) => e.key === 'Enter' && onClick?.()}>
+    <Card variant="interactive" onClick={handleClick} tabIndex={0} role="button" onKeyDown={(e) => e.key === 'Enter' && onClick?.()}>
       {/* Cover */}
       <div className="relative aspect-square rounded-md overflow-hidden shadow-lg">
         {album.coverUrl ? (
@@ -148,7 +149,7 @@ export function AlbumCard({ album, onPlay, onClick }: AlbumCardProps) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </article>
+    </Card>
   );
 }
 

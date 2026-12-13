@@ -7,7 +7,7 @@
  */
 
 import { artistName, cn } from '@/lib/utils';
-import { Play, Pause, Heart, Plus, MoreHorizontal, Music, Share2, Trash2 } from 'lucide-react';
+import { Play, Pause, Heart, MoreHorizontal, Music, Share2, Trash2 } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/ui/dropdown-menu';
 import { usePlayerStore } from '@/state/playerStore';

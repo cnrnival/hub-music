@@ -6,9 +6,8 @@
  * @languages pt-BR / en-US
  */
 
-import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/utils';
-import { Play, Heart, MoreHorizontal, User, UserPlus, UserCheck, Music, Heart as HeartIcon, Check } from 'lucide-react';
+import { cn, formatNumber } from '@/lib/utils';
+import { Play, Heart, MoreHorizontal, User, UserPlus, UserCheck } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Badge } from '@/ui/badge';
 import { Avatar } from '@/ui/avatar';

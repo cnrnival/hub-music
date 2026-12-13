@@ -7,10 +7,11 @@
  */
 
 import { formatNumber } from '@/lib/utils';
-import { Play, Heart, MoreHorizontal, ListMusic, Plus, Edit, Trash2 } from 'lucide-react';
+import { Play, Heart, MoreHorizontal, ListMusic, Edit, Trash2 } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Badge } from '@/ui/badge';
 import { Avatar } from '@/ui/avatar';
+import { Card } from '@/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/ui/dropdown-menu';
 
 interface PlaylistCardProps {
@@ -36,7 +37,7 @@ export function PlaylistCard({ playlist, onPlay, onClick }: PlaylistCardProps) {
   const useComposite = hasCompositeCover && !playlist.coverUrl;
 
   return (
-    <article className="card-interactive group" onClick={handleClick} tabIndex={0} role="button" onKeyDown={(e) => e.key === 'Enter' && onClick?.()}>
+    <Card variant="interactive" onClick={handleClick} tabIndex={0} role="button" onKeyDown={(e) => e.key === 'Enter' && onClick?.()}>
       {/* Cover */}
       <div className="relative aspect-square rounded-md overflow-hidden shadow-lg">
         {useComposite ? (
@@ -149,7 +150,7 @@ export function PlaylistCard({ playlist, onPlay, onClick }: PlaylistCardProps) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </article>
+    </Card>
   );
 }
 

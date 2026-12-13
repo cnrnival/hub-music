@@ -6,9 +6,8 @@
  * @languages pt-BR / en-US
  */
 
-import { artistName, cn } from '@/lib/utils';
-import { formatDuration, formatNumber } from '@/lib/utils';
-import { Play, Heart, MoreHorizontal, Clock, Heart as HeartIcon } from 'lucide-react';
+import { artistName, cn, formatDuration } from '@/lib/utils';
+import { Play, Heart, MoreHorizontal, Clock, Share2, Trash2 } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Badge } from '@/ui/badge';
 import { Avatar } from '@/ui/avatar';
@@ -111,7 +110,7 @@ export function TrackRow({ track, index, variant = 'default', onPlay, onClick }:
             aria-label={track.userLiked ? 'Descurtir' : 'Curtir'}
             aria-pressed={track.userLiked}
           >
-            <HeartIcon className={cn('w-4 h-4', track.userLiked && 'fill-current')} />
+            <Heart className={cn('w-4 h-4', track.userLiked && 'fill-current')} />
           </Button>
         )}
         {track.durationSeconds && (
@@ -159,4 +158,3 @@ export function TrackRow({ track, index, variant = 'default', onPlay, onClick }:
   );
 }
 
-import { Music, Plus, Share2, Trash2 } from 'lucide-react';

@@ -7,10 +7,11 @@
  */
 
 import { formatNumber } from '@/lib/utils';
-import { Play, Heart, MoreHorizontal, User, UserPlus, UserCheck, Music, Check, Share2 } from 'lucide-react';
+import { Play, Heart, MoreHorizontal, User, UserPlus, UserCheck, Check, Share2 } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Badge } from '@/ui/badge';
 import { Avatar } from '@/ui/avatar';
+import { Card } from '@/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/ui/dropdown-menu';
 
 interface ArtistCardProps {
@@ -31,7 +32,7 @@ export function ArtistCard({ artist, onPlay, onClick }: ArtistCardProps) {
   };
 
   return (
-    <article className="card-interactive group" onClick={handleClick} tabIndex={0} role="button" onKeyDown={(e) => e.key === 'Enter' && onClick?.()}>
+    <Card variant="interactive" onClick={handleClick} tabIndex={0} role="button" onKeyDown={(e) => e.key === 'Enter' && onClick?.()}>
       {/* Avatar */}
       <div className="relative aspect-square rounded-full overflow-hidden mb-3">
         {artist.avatarUrl ? (
@@ -119,7 +120,7 @@ export function ArtistCard({ artist, onPlay, onClick }: ArtistCardProps) {
           </DropdownMenu>
         </div>
       </div>
-    </article>
+    </Card>
   );
 }
 
