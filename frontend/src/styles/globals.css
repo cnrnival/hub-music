@@ -386,6 +386,20 @@
     padding-right: env(safe-area-inset-right);
   }
 
+/* ============ SPOTIFY-STYLE CARD ============ */
+.card-interactive {
+  background-color: var(--color-card);
+  border-radius: 8px;
+  padding: 12px;
+  transition: background-color 200ms ease;
+  cursor: pointer;
+}
+
+.card-interactive:hover,
+.card-interactive:focus-visible {
+  background-color: var(--color-card-hover);
+}
+
 @layer utilities {
   /* ============ TEXT CLAMP ============ */
   .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }

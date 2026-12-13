@@ -52,7 +52,7 @@ export function SocialPrompting({
     <section className="py-4">
       {/* Header */}
       <div className="flex items-center justify-between px-4 mb-3">
-        <h2 className="font-semibold text-text-primary text-lg flex items-center gap-2">
+        <h2 className="font-bold text-text-primary text-2xl flex items-center gap-2">
           <Users className="w-5 h-5 text-primary" />
           Encontre amigos
         </h2>

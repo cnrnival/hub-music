@@ -6,7 +6,7 @@
  * @languages pt-BR / en-US
  */
 
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import {
@@ -42,6 +42,7 @@ const libraryTabs = [
 
 export function LibraryHub() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { activeTab, setActiveTab, viewMode, setViewMode, sortBy, setSortBy, sortOrder, setSortOrder, filters, setFilters, clearFilters } = useLibraryStore();
   const { play } = usePlayer();
@@ -60,7 +61,7 @@ export function LibraryHub() {
       <div className="max-w-2xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-display-sm font-bold gradient-text">Biblioteca</h1>
+            <h1 className="text-3xl font-bold text-text-primary">Biblioteca</h1>
             <p className="text-text-secondary">Suas músicas, playlists e artistas favoritos</p>
           </div>
         </div>
@@ -92,7 +93,7 @@ export function LibraryHub() {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="text-display-sm font-bold gradient-text">Biblioteca</h1>
+          <h1 className="text-3xl font-bold text-text-primary">Biblioteca</h1>
           <p className="text-text-secondary">Suas músicas, playlists e artistas favoritos</p>
         </div>
         <div className="flex items-center gap-3">
@@ -145,27 +146,28 @@ export function LibraryHub() {
       </div>
 
       {/* Tabs */}
-      <Card className="p-1">
-        <nav className="flex gap-1 overflow-x-auto pb-1" role="tablist">
-          {libraryTabs.map((tab) => (
+      <nav className="flex gap-2 overflow-x-auto pb-1" role="tablist">
+        {libraryTabs.map((tab) => {
+          const isTabActive = urlTab === tab.id;
+          return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => { setActiveTab(tab.id); navigate(`/library/${tab.id}`); }}
               className={cn(
-                'flex items-center gap-2 px-4 py-2 rounded-xl font-medium text-sm whitespace-nowrap transition-all duration-200',
-                activeTab === tab.id
-                  ? 'bg-primary text-white shadow-glow'
-                  : 'text-text-secondary hover:text-text-primary hover:bg-background-tertiary'
+                'flex items-center gap-2 px-4 py-1.5 rounded-full font-medium text-sm whitespace-nowrap transition-colors',
+                isTabActive
+                  ? 'bg-primary text-black'
+                  : 'bg-white/10 text-text-primary hover:bg-white/20'
               )}
               role="tab"
-              aria-selected={activeTab === tab.id}
+              aria-selected={isTabActive}
             >
               <tab.icon className="w-4 h-4" aria-hidden="true" />
               {tab.label}
             </button>
-          ))}
-        </nav>
-      </Card>
+          );
+        })}
+      </nav>
 
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -176,7 +178,7 @@ export function LibraryHub() {
               onClick={() => setViewMode('grid')}
               className={cn(
                 'p-2 rounded-lg transition-colors',
-                viewMode === 'grid' ? 'bg-primary text-white' : 'text-text-secondary hover:text-text-primary'
+                viewMode === 'grid' ? 'bg-primary text-black' : 'text-text-secondary hover:text-text-primary'
               )}
               aria-label="Visualização em grade"
             >
@@ -186,7 +188,7 @@ export function LibraryHub() {
               onClick={() => setViewMode('list')}
               className={cn(
                 'p-2 rounded-lg transition-colors',
-                viewMode === 'list' ? 'bg-primary text-white' : 'text-text-secondary hover:text-text-primary'
+                viewMode === 'list' ? 'bg-primary text-black' : 'text-text-secondary hover:text-text-primary'
               )}
               aria-label="Visualização em lista"
             >

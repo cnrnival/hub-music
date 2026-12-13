@@ -40,7 +40,7 @@ export function ChipsRow({
     <section className="py-4" ref={scrollRef}>
       {/* Header */}
       <div className="flex items-center justify-between px-4 mb-3">
-        <h2 className="font-semibold text-text-primary text-lg">{title}</h2>
+        <h2 className="font-bold text-text-primary text-2xl">{title}</h2>
         {(showSeeAll || onSeeAll) && (
           <Button
             variant="ghost"
@@ -67,8 +67,8 @@ export function ChipsRow({
                 'whitespace-nowrap shrink-0',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                 chip.selected
-                  ? 'bg-primary text-white shadow-glow'
-                  : 'bg-background-tertiary text-text-secondary hover:bg-background-hover hover:text-text-primary'
+                  ? 'bg-primary text-black'
+                  : 'bg-white/10 text-text-primary hover:bg-white/20'
               )}
               aria-pressed={chip.selected}
               aria-label={chip.label}

@@ -8,10 +8,8 @@
 
 import { cn } from '@/lib/utils';
 import { artistName, formatDuration, formatNumber } from '@/lib/utils';
-import { Play, Heart, Plus, MoreHorizontal, Heart as HeartFilled } from 'lucide-react';
+import { Play, Pause, Heart, Plus, MoreHorizontal, Music, Clock, Share2, Trash2 } from 'lucide-react';
 import { Button } from '@/ui/button';
-import { Badge } from '@/ui/badge';
-import { Avatar } from '@/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/ui/dropdown-menu';
 import { usePlayerStore } from '@/state/playerStore';
 
@@ -35,94 +33,75 @@ export function TrackCard({ track, variant = 'default', onPlay, onClick, showArt
   };
 
   const handleClick = (e: React.MouseEvent) => {
-    if (e.currentTarget === e.target || e.target.closest('button')) return;
+    if (e.currentTarget === e.target || (e.target as HTMLElement).closest('button')) return;
     onClick?.();
   };
 
-  const cardClasses = cn(
-    'card-interactive relative group',
-    variant === 'compact' && 'p-2',
-    variant === 'default' && 'p-4'
-  );
-
   return (
-    <article className={cardClasses} onClick={handleClick} tabIndex={0} role="button" onKeyDown={(e) => e.key === 'Enter' && onClick?.()}>
+    <article
+      className={cn(
+        'group relative bg-background-card rounded-lg transition-colors duration-200 hover:bg-background-hover cursor-pointer',
+        variant === 'compact' ? 'p-2' : 'p-3'
+      )}
+      onClick={handleClick}
+      tabIndex={0}
+      role="button"
+      onKeyDown={(e) => e.key === 'Enter' && onClick?.()}
+    >
       {/* Cover */}
-      <div className="relative aspect-square rounded-xl overflow-hidden mb-3">
+      <div className="relative aspect-square rounded-md overflow-hidden mb-3 shadow-lg">
         {track.coverUrl ? (
-          <img
-            src={track.coverUrl}
-            alt=""
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.05]"
-            loading="lazy"
-          />
+          <img src={track.coverUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-primary/30 to-primary-dark/30 flex items-center justify-center">
-            <Music className={cn('text-white/50', variant === 'compact' ? 'w-8 h-8' : 'w-12 h-12')} />
+          <div className="w-full h-full bg-background-tertiary flex items-center justify-center">
+            <Music className={cn('text-text-muted', variant === 'compact' ? 'w-8 h-8' : 'w-12 h-12')} />
           </div>
         )}
 
-        {/* Play button overlay */}
-        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <Button
-            onClick={handlePlayClick}
-            className={cn(
-              'w-12 h-12 rounded-full bg-primary text-white shadow-glow hover:shadow-glow-lg transition-all',
-              variant === 'compact' && 'w-10 h-10'
-            )}
-            aria-label={isCurrentAndPlaying ? 'Pausar' : 'Reproduzir'}
-          >
-            {isCurrentAndPlaying ? (
-              <Pause className={cn('w-5 h-5', variant === 'compact' && 'w-4 h-4')} />
-            ) : (
-              <Play className={cn('w-5 h-5 ml-1', variant === 'compact' && 'w-4 h-4 ml-0.5')} />
-            )}
-          </Button>
-        </div>
-
-        {/* Source badge */}
-        {track.source && track.source !== 'LOCAL' && (
-          <div className="absolute top-2 left-2">
-            <Badge variant="secondary" className="text-xs">
-              {track.source}
-            </Badge>
-          </div>
-        )}
-
-        {/* Explicit badge */}
-        {track.explicit && (
-          <div className="absolute top-2 right-2">
-            <Badge variant="error" className="text-[10px] px-1.5">E</Badge>
-          </div>
-        )}
+        {/* Play button */}
+        <Button
+          onClick={handlePlayClick}
+          className={cn(
+            'absolute bottom-2 right-2 rounded-full bg-primary text-black p-0 shadow-xl',
+            'opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0',
+            'transition-all duration-200 hover:scale-105 hover:bg-primary-light',
+            variant === 'compact' ? 'w-9 h-9' : 'w-12 h-12'
+          )}
+          aria-label={isCurrentAndPlaying ? 'Pausar' : 'Reproduzir'}
+        >
+          {isCurrentAndPlaying ? (
+            <Pause className={cn(variant === 'compact' ? 'w-4 h-4' : 'w-5 h-5')} />
+          ) : (
+            <Play className={cn('ml-0.5', variant === 'compact' ? 'w-4 h-4' : 'w-5 h-5')} />
+          )}
+        </Button>
       </div>
 
       {/* Track Info */}
-      <div className="space-y-1 min-w-0">
-        <h3 className={cn('font-medium truncate', variant === 'compact' ? 'text-sm' : 'text-base')}>
-          {track.title}
-        </h3>
+      <div className="min-w-0">
+        <div className="flex items-center gap-1.5">
+          <h3
+            className={cn(
+              'font-semibold truncate',
+              variant === 'compact' ? 'text-sm' : 'text-base',
+              isCurrentTrack && 'text-primary'
+            )}
+            title={track.title}
+          >
+            {track.title}
+          </h3>
+          {track.explicit && (
+            <span className="flex-shrink-0 text-[9px] font-bold bg-text-muted/60 text-black rounded-sm px-1 leading-4">E</span>
+          )}
+        </div>
         {showArtist && track.artist && (
-          <p className={cn('text-text-secondary truncate', variant === 'compact' ? 'text-xs' : 'text-sm')}>
+          <p
+            className={cn('text-text-secondary truncate', variant === 'compact' ? 'text-xs' : 'text-sm')}
+            title={artistName(track.artist)}
+          >
             {artistName(track.artist)}
           </p>
         )}
-
-        {/* Stats row */}
-        <div className="flex items-center gap-3 text-text-muted text-[11px] mt-1">
-          {track.durationSeconds && (
-            <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              {formatDuration(track.durationSeconds)}
-            </span>
-          )}
-          {track._count?.likes !== undefined && (
-            <span className="flex items-center gap-1">
-              <Heart className="w-3 h-3" />
-              {formatNumber(track._count.likes)}
-            </span>
-          )}
-        </div>
       </div>
 
       {/* Actions menu */}
@@ -131,7 +110,7 @@ export function TrackCard({ track, variant = 'default', onPlay, onClick, showArt
           <Button
             variant="ghost"
             size="icon"
-            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1"
+            className="absolute top-4 right-4 p-1 bg-black/60 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
             onClick={(e) => e.stopPropagation()}
             aria-label="Mais opções"
           >
@@ -150,7 +129,7 @@ export function TrackCard({ track, variant = 'default', onPlay, onClick, showArt
             <Plus className="w-4 h-4 mr-2" /> Adicionar à fila
           </DropdownMenuItem>
           <DropdownMenuItem>
-            <Plus className="w-4 h-4 mr-2" /> Adicionar à playlist
+            <Music className="w-4 h-4 mr-2" /> Ir para o álbum
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem>
@@ -164,5 +143,3 @@ export function TrackCard({ track, variant = 'default', onPlay, onClick, showArt
     </article>
   );
 }
-
-import { Music, Clock, Pause, Share2, Trash2 } from 'lucide-react';

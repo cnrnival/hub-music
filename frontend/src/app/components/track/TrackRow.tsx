@@ -35,10 +35,10 @@ export function TrackRow({ track, index, variant = 'default', onPlay, onClick }:
   };
 
   const rowClasses = cn(
-    'flex items-center gap-3 p-2 rounded-xl transition-colors',
-    'hover:bg-background-tertiary group',
-    variant === 'compact' && 'px-1 py-1.5',
-    isCurrentTrack && 'bg-primary/10'
+    'group flex items-center gap-3 px-3 py-2 rounded-md transition-colors',
+    'hover:bg-white/10',
+    variant === 'compact' && 'py-1.5',
+    isCurrentTrack && 'bg-white/5'
   );
 
   return (
@@ -67,7 +67,7 @@ export function TrackRow({ track, index, variant = 'default', onPlay, onClick }:
       </div>
 
       {/* Cover */}
-      <div className="relative w-10 h-10 flex-shrink-0 rounded-lg overflow-hidden">
+      <div className="relative w-10 h-10 flex-shrink-0 rounded overflow-hidden">
         {track.coverUrl ? (
           <img src={track.coverUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
         ) : (
@@ -80,7 +80,7 @@ export function TrackRow({ track, index, variant = 'default', onPlay, onClick }:
       {/* Track Info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <p className={cn('font-medium truncate flex-1', isCurrentTrack ? 'text-primary' : '')}>
+          <p className={cn('font-medium truncate flex-1 text-text-primary', isCurrentTrack ? 'text-primary' : '')}>
             {track.title}
           </p>
           {track.explicit && <Badge variant="error" className="text-[10px] px-1.5">E</Badge>}
@@ -115,7 +115,7 @@ export function TrackRow({ track, index, variant = 'default', onPlay, onClick }:
           </Button>
         )}
         {track.durationSeconds && (
-          <span className="font-mono">{formatDuration(track.durationSeconds)}</span>
+          <span className="tabular-nums">{formatDuration(track.durationSeconds)}</span>
         )}
       </div>
 

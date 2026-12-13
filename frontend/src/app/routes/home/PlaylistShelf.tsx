@@ -49,7 +49,7 @@ export function PlaylistShelf({
     return (
       <section className="py-4">
         <div className="flex items-center justify-between px-4 mb-3">
-          <h2 className="font-semibold text-text-primary text-lg">{title}</h2>
+          <h2 className="font-bold text-text-primary text-2xl">{title}</h2>
           {showSeeAll && onSeeAll && (
             <Button variant="ghost" size="sm" className="gap-1 text-text-secondary hover:text-primary" onClick={onSeeAll}>
               Ver todos
@@ -72,7 +72,7 @@ export function PlaylistShelf({
     <section className="py-4">
       {/* Header */}
       <div className="flex items-center justify-between px-4 mb-3">
-        <h2 className="font-semibold text-text-primary text-lg">{title}</h2>
+        <h2 className="font-bold text-text-primary text-2xl">{title}</h2>
         {showSeeAll && onSeeAll && (
           <Button variant="ghost" size="sm" className="gap-1 text-text-secondary hover:text-primary" onClick={onSeeAll}>
             Ver todos

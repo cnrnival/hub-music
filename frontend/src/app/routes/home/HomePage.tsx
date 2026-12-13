@@ -275,6 +275,11 @@ export function HomePage() {
     <div className="flex-1 overflow-y-auto bg-background">
       <ScrollArea className="h-full">
         <div className="px-4 py-6 space-y-8">
+          {/* Greeting */}
+          <h1 className="text-2xl md:text-3xl font-bold text-text-primary">
+            {new Date().getHours() < 12 ? 'Bom dia' : new Date().getHours() < 18 ? 'Boa tarde' : 'Boa noite'}
+          </h1>
+
           {/* Hero Section */}
           {data.hero && (
             <HeroSection

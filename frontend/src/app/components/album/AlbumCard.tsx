@@ -37,7 +37,7 @@ export function AlbumCard({ album, onPlay, onClick }: AlbumCardProps) {
   return (
     <article className="card-interactive group" onClick={handleClick} tabIndex={0} role="button" onKeyDown={(e) => e.key === 'Enter' && onClick?.()}>
       {/* Cover */}
-      <div className="relative aspect-square rounded-xl overflow-hidden">
+      <div className="relative aspect-square rounded-md overflow-hidden shadow-lg">
         {album.coverUrl ? (
           <img
             src={album.coverUrl}
@@ -51,11 +51,11 @@ export function AlbumCard({ album, onPlay, onClick }: AlbumCardProps) {
           </div>
         )}
 
-        {/* Play button overlay */}
-        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        {/* Play button */}
+        <div className="absolute bottom-2 right-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
           <Button
             onClick={handlePlayClick}
-            className="w-14 h-14 rounded-full bg-primary text-white shadow-glow hover:shadow-glow-lg transition-all"
+            className="w-12 h-12 rounded-full bg-primary text-black hover:bg-primary-light hover:scale-105 shadow-xl transition-all p-0"
             aria-label="Reproduzir álbum"
           >
             <Play className="w-6 h-6 ml-1" />
@@ -82,7 +82,7 @@ export function AlbumCard({ album, onPlay, onClick }: AlbumCardProps) {
       </div>
 
       {/* Album Info */}
-      <div className="p-3 space-y-1">
+      <div className="pt-3 space-y-1">
         <h3 className="font-medium text-text-primary truncate">{album.title || album.name}</h3>
 
         {album.artist && (

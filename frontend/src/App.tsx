@@ -37,20 +37,6 @@ import BuddyFeedPage from './app/routes/social/BuddyFeedPage';
 import BlendPage from './app/routes/social/BlendPage';
 import NotFoundPage from './app/routes/NotFoundPage';
 
-function PrivateRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
-        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  return user ? <>{children}</> : <Navigate to="/login" replace />;
-}
-
 function PublicRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
 
@@ -85,12 +71,8 @@ function AppRoutes() {
         </PublicRoute>
       } />
 
-      {/* Protected routes with PanelSection layout */}
-      <Route element={
-        <PrivateRoute>
-          <PanelSection />
-        </PrivateRoute>
-      }>
+      {/* App routes: open to everyone, login is optional */}
+      <Route element={<PanelSection />}>
         {/* Home/Discovery */}
         <Route path="/" element={<Home />} />
         <Route path="/search" element={<SearchPage />} />

@@ -84,7 +84,7 @@ export function ContinueListening({
     return (
       <section className="py-4">
         <div className="flex items-center justify-between px-4 mb-3">
-          <h2 className="font-semibold text-text-primary text-lg flex items-center gap-2">
+          <h2 className="font-bold text-text-primary text-2xl flex items-center gap-2">
             <Clock className="w-5 h-5 text-primary" />
             Continue ouvindo
           </h2>
@@ -111,7 +111,7 @@ export function ContinueListening({
     <section className="py-4">
       {/* Header */}
       <div className="flex items-center justify-between px-4 mb-3">
-        <h2 className="font-semibold text-text-primary text-lg flex items-center gap-2">
+        <h2 className="font-bold text-text-primary text-2xl flex items-center gap-2">
           <Clock className="w-5 h-5 text-primary" />
           Continue ouvindo
         </h2>

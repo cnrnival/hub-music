@@ -46,8 +46,7 @@ class ApiClient {
             await this.client.post('/auth/refresh');
             return this.client(originalRequest);
           } catch {
-            // Refresh failed, redirect to login
-            window.location.href = '/login';
+            // Refresh failed: keep the guest session, do not force login
             return Promise.reject(error);
           }
         }
