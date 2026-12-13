@@ -67,7 +67,7 @@ export function PlaylistCard({ playlist, onPlay, onClick }: PlaylistCardProps) {
         )}
 
         {/* Play button */}
-        <div className="absolute bottom-2 right-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+        <div className="absolute bottom-2 right-2 opacity-100 translate-y-0 sm:opacity-0 sm:translate-y-2 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-200">
           <Button
             onClick={handlePlayClick}
             className="w-12 h-12 rounded-full bg-primary text-black hover:bg-primary-light hover:scale-105 shadow-xl transition-all p-0"
@@ -85,7 +85,7 @@ export function PlaylistCard({ playlist, onPlay, onClick }: PlaylistCardProps) {
         </div>
 
         {/* Track count badge */}
-        <div className="absolute bottom-2 right-2">
+        <div className="hidden sm:block absolute bottom-2 left-2">
           <Badge variant="secondary" className="text-xs">
             <ListMusic className="w-3 h-3 mr-1" />
             {playlist._count?.tracks || 0} faixas
@@ -125,7 +125,7 @@ export function PlaylistCard({ playlist, onPlay, onClick }: PlaylistCardProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1"
+            className="absolute top-2 right-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity p-1"
             onClick={(e) => e.stopPropagation()}
             aria-label="Mais opções"
           >

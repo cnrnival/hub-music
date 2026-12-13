@@ -6,7 +6,6 @@
  * @languages pt-BR / en-US
  */
 
-import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/utils';
 import { Play, Heart, MoreHorizontal, Music, Calendar, Plus, Share2, Edit, Trash2 } from 'lucide-react';
 import { Button } from '@/ui/button';
@@ -52,7 +51,7 @@ export function AlbumCard({ album, onPlay, onClick }: AlbumCardProps) {
         )}
 
         {/* Play button */}
-        <div className="absolute bottom-2 right-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+        <div className="absolute bottom-2 right-2 opacity-100 translate-y-0 sm:opacity-0 sm:translate-y-2 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-200">
           <Button
             onClick={handlePlayClick}
             className="w-12 h-12 rounded-full bg-primary text-black hover:bg-primary-light hover:scale-105 shadow-xl transition-all p-0"
@@ -86,10 +85,10 @@ export function AlbumCard({ album, onPlay, onClick }: AlbumCardProps) {
         <h3 className="font-medium text-text-primary truncate">{album.title || album.name}</h3>
 
         {album.artist && (
-          <p className="text-text-secondary text-sm truncate flex items-center gap-1">
+          <div className="text-text-secondary text-sm truncate flex items-center gap-1">
             <Avatar src={album.artist.avatarUrl} name={album.artist.displayName || album.artist.username} size="xs" />
             {album.artist.displayName || album.artist.username}
-          </p>
+          </div>
         )}
 
         <div className="flex items-center gap-2 text-text-muted text-[11px] pt-1">
@@ -120,7 +119,7 @@ export function AlbumCard({ album, onPlay, onClick }: AlbumCardProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1"
+            className="hidden sm:block absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1"
             onClick={(e) => e.stopPropagation()}
             aria-label="Mais opções"
           >

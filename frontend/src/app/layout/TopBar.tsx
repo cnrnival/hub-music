@@ -38,7 +38,7 @@ export function TopBar({ onMenuClick, sidebarCollapsed }: TopBarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-gradient-to-b from-[#1A1A1A] to-background-secondary flex items-center px-4 lg:px-6">
+    <header className="sticky top-0 z-30 h-16 bg-gradient-to-b from-[#1A1A1A] to-background-secondary flex items-center px-2 sm:px-4 lg:px-6">
       {/* Mobile menu button */}
       <Button
         variant="ghost"
@@ -51,7 +51,7 @@ export function TopBar({ onMenuClick, sidebarCollapsed }: TopBarProps) {
       </Button>
 
       {/* Search */}
-      <div className="relative flex-1 max-w-xl lg:max-w-2xl mx-4 lg:mx-8">
+      <div className="relative flex-1 max-w-xl lg:max-w-2xl mx-2 sm:mx-4 lg:mx-8">
         <SearchInput
           onSubmit={handleSearchSubmit}
           placeholder="Buscar músicas, artistas, playlists..."
@@ -61,7 +61,7 @@ export function TopBar({ onMenuClick, sidebarCollapsed }: TopBarProps) {
       </div>
 
       {/* Right side actions */}
-      <div className="flex items-center gap-2 lg:gap-4 ml-auto">
+      <div className="flex items-center gap-1 sm:gap-2 lg:gap-4 ml-auto">
         {/* Create button */}
         <Button variant="primary" size="icon" className="hidden sm:flex" aria-label="Criar">
           <Plus className="w-5 h-5" />
@@ -74,7 +74,7 @@ export function TopBar({ onMenuClick, sidebarCollapsed }: TopBarProps) {
         </Button>
 
         {/* Theme toggle */}
-        <Button variant="ghost" size="icon" aria-label="Alternar tema">
+        <Button variant="ghost" size="icon" className="hidden sm:flex" aria-label="Alternar tema">
           <Moon className="w-5 h-5" />
         </Button>
 

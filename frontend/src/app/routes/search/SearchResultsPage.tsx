@@ -8,17 +8,15 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, X, ChevronRight, Music, User, PlayCircle, ListMusic, Mic, Filter, Loader2, Disc } from 'lucide-react';
+import { Search, X, ChevronRight, Music, User, ListMusic, Mic, Filter, Loader2, Disc } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/ui/tabs';
 import { ScrollArea } from '@/ui/scroll-area';
 import { Badge } from '@/ui/badge';
-import { Skeleton } from '@/ui/skeleton';
 import { TrackCard } from '@/components/track/TrackCard';
 import { TrackRow } from '@/components/track/TrackRow';
 import { ArtistCard } from '@/components/artist/ArtistCard';
-import { ArtistRow } from '@/components/artist/ArtistRow';
 import { AlbumCard } from '@/components/album/AlbumCard';
 import { AlbumRow } from '@/components/album/AlbumRow';
 import { PlaylistCard } from '@/components/playlist/PlaylistCard';
@@ -315,9 +313,9 @@ export function SearchResultsPage() {
       <div className="flex-1 overflow-y-auto">
         <ScrollArea className="h-full">
           <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
-            <TabsContent value={activeTab} className="space-y-6">
+            <div className="space-y-6">
               {/* All Tab */}
-              <TabsContent value="all" forceMount>
+              <div>
                 <div className="space-y-8">
                   {tracks.length > 0 && (
                     <section>
@@ -424,14 +422,14 @@ export function SearchResultsPage() {
                       icon={Search}
                       title="Nenhum resultado encontrado"
                       description={`Não encontramos nada para "${decodedQuery}"`}
-                      action={{ label: 'Tentar outra busca', onClick: () => navigate('/search') }}
+                      action={<Button onClick={() => navigate('/search')}>Tentar outra busca</Button>}
                     />
                   )}
                 </div>
-              </TabsContent>
+              </div>
 
               {/* Tracks Tab */}
-              <TabsContent value="tracks" forceMount>
+              <div>
                 {isLoading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                     {Array.from({ length: 12 }).map((_, i) => (
@@ -465,10 +463,10 @@ export function SearchResultsPage() {
                     description={`Nenhuma música corresponde a "${decodedQuery}"`}
                   />
                 )}
-              </TabsContent>
+              </div>
 
               {/* Artists Tab */}
-              <TabsContent value="artists" forceMount>
+              <div>
                 {isLoading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                     {Array.from({ length: 12 }).map((_, i) => (
@@ -494,10 +492,10 @@ export function SearchResultsPage() {
                     description={`Nenhum artista corresponde a "${decodedQuery}"`}
                   />
                 )}
-              </TabsContent>
+              </div>
 
               {/* Albums Tab */}
-              <TabsContent value="albums" forceMount>
+              <div>
                 {isLoading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                     {Array.from({ length: 12 }).map((_, i) => (
@@ -531,10 +529,10 @@ export function SearchResultsPage() {
                     description={`Nenhum álbum corresponde a "${decodedQuery}"`}
                   />
                 )}
-              </TabsContent>
+              </div>
 
               {/* Playlists Tab */}
-              <TabsContent value="playlists" forceMount>
+              <div>
                 {isLoading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                     {Array.from({ length: 12 }).map((_, i) => (
@@ -568,17 +566,17 @@ export function SearchResultsPage() {
                     description={`Nenhuma playlist corresponde a "${decodedQuery}"`}
                   />
                 )}
-              </TabsContent>
+              </div>
 
               {/* Shows Tab */}
-              <TabsContent value="shows" forceMount>
+              <div>
                 <EmptyState
                   icon={Mic}
                   title="Nenhum podcast encontrado"
                   description={`Nenhum podcast corresponde a "${decodedQuery}"`}
                 />
-              </TabsContent>
-            </TabsContent>
+              </div>
+            </div>
           </div>
         </ScrollArea>
       </div>

@@ -117,7 +117,7 @@ export function NowPlayingBar() {
       aria-label="Player de música"
     >
       {/* Track info (30%) */}
-      <div className="flex items-center gap-3 w-[30%] min-w-0 flex-shrink-0">
+      <div className="flex items-center gap-3 flex-1 min-w-0 md:w-[30%] md:flex-none">
         {currentTrack ? (
           <>
             <div className="relative w-14 h-14 flex-shrink-0 rounded overflow-hidden bg-background-tertiary">
@@ -138,7 +138,7 @@ export function NowPlayingBar() {
             <Button
               variant="ghost"
               size="icon"
-              className={cn('flex-shrink-0', currentTrack.userLiked && 'text-primary')}
+              className={cn('hidden sm:flex flex-shrink-0', currentTrack.userLiked && 'text-primary')}
               onClick={() => {}}
               aria-label={currentTrack.userLiked ? 'Descurtir' : 'Curtir'}
               aria-pressed={currentTrack.userLiked}
@@ -152,11 +152,11 @@ export function NowPlayingBar() {
       </div>
 
       {/* Controls and progress (40%) */}
-      <div className="flex flex-col items-center gap-1.5 flex-1 min-w-0 max-w-[40%] mx-auto">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col items-center gap-1.5 flex-shrink-0 mx-auto md:flex-1 md:max-w-[40%]">
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             onClick={toggleShuffle}
-            className={cn('p-1 transition-colors', shuffle ? 'text-primary' : 'text-text-secondary hover:text-text-primary')}
+            className={cn('hidden sm:block p-1 transition-colors', shuffle ? 'text-primary' : 'text-text-secondary hover:text-text-primary')}
             aria-label="Aleatório"
             aria-pressed={shuffle}
           >
@@ -187,7 +187,7 @@ export function NowPlayingBar() {
           </button>
           <button
             onClick={toggleRepeat}
-            className={cn('p-1 transition-colors relative', repeatMode !== 'off' ? 'text-primary' : 'text-text-secondary hover:text-text-primary')}
+            className={cn('hidden sm:block p-1 transition-colors relative', repeatMode !== 'off' ? 'text-primary' : 'text-text-secondary hover:text-text-primary')}
             aria-label={repeatMode === 'off' ? 'Repetir desativado' : repeatMode === 'all' ? 'Repetir tudo' : 'Repetir uma'}
             aria-pressed={repeatMode !== 'off'}
           >
@@ -198,7 +198,7 @@ export function NowPlayingBar() {
           </button>
         </div>
 
-        <div className="w-full flex items-center gap-2">
+        <div className="hidden md:flex w-full items-center gap-2">
           <span className="text-[11px] text-text-muted font-mono w-9 text-right tabular-nums">
             {formatDuration(position)}
           </span>
@@ -230,7 +230,7 @@ export function NowPlayingBar() {
       </div>
 
       {/* Volume and extras (30%) */}
-      <div className="flex items-center justify-end gap-2 w-[30%] min-w-0">
+      <div className="hidden md:flex items-center justify-end gap-2 w-[30%] min-w-0">
         <button
           onClick={toggleQueuePanel}
           className={cn('p-2 transition-colors', queuePanelOpen ? 'text-primary' : 'text-text-secondary hover:text-text-primary')}

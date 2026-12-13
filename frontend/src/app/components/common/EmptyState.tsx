@@ -9,7 +9,6 @@
 import React from 'react';
 import { Music } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/ui/button';
 
 type IconComponent = React.ComponentType<{ className?: string }>;
 
@@ -18,30 +17,11 @@ interface EmptyStateProps {
   icon?: React.ReactNode | IconComponent;
   title: string;
   description?: string;
-  /** Elemento de ação pronto (ex.: `<Button />`) ou o formato antigo com rótulo. */
-  action?: React.ReactNode | {
-    label: string;
-    onClick: () => void;
-    variant?: 'primary' | 'outline' | 'ghost';
-  };
-  secondaryAction?: React.ReactNode | {
-    label: string;
-    onClick: () => void;
-  };
+  /** Ação pronta, por exemplo um `<Button />`. */
+  action?: React.ReactNode;
+  secondaryAction?: React.ReactNode;
   className?: string;
   illustrationClassName?: string;
-}
-
-function isLegacyAction(
-  value: EmptyStateProps['action']
-): value is { label: string; onClick: () => void; variant?: 'primary' | 'outline' | 'ghost' } {
-  return !!value && !React.isValidElement(value) && typeof value === 'object' && 'label' in value;
-}
-
-function isLegacyActionLink(
-  value: EmptyStateProps['secondaryAction']
-): value is { label: string; onClick: () => void } {
-  return !!value && !React.isValidElement(value) && typeof value === 'object' && 'label' in value;
 }
 
 export function EmptyState({
@@ -76,24 +56,8 @@ export function EmptyState({
 
       {(action || secondaryAction) && (
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-sm">
-          {isLegacyAction(action) ? (
-            <Button
-              variant={action.variant || 'primary'}
-              onClick={action.onClick}
-              className="w-full sm:w-auto gap-2"
-            >
-              {action.label}
-            </Button>
-          ) : (
-            action
-          )}
-          {isLegacyActionLink(secondaryAction) ? (
-            <Button variant="ghost" onClick={secondaryAction.onClick} className="w-full sm:w-auto">
-              {secondaryAction.label}
-            </Button>
-          ) : (
-            secondaryAction
-          )}
+          {action}
+          {secondaryAction}
         </div>
       )}
     </div>

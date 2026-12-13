@@ -25,6 +25,7 @@ interface DropdownMenuContextValue {
   open: boolean;
   setOpen: (open: boolean) => void;
   triggerRef: React.RefObject<HTMLButtonElement>;
+  contentRef: React.RefObject<HTMLDivElement>;
 }
 
 const DropdownMenuContext = createContext<DropdownMenuContextValue | null>(null);
@@ -32,31 +33,36 @@ const DropdownMenuContext = createContext<DropdownMenuContextValue | null>(null)
 export function DropdownMenu({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
 
     const handlePointerDown = (event: MouseEvent) => {
       const target = event.target as Node;
-      if (triggerRef.current?.contains(target)) return;
-      const content = document.getElementById('hm-dropdown-content');
-      if (content?.contains(target)) return;
+      if (triggerRef.current?.contains(target) || contentRef.current?.contains(target)) return;
       setOpen(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setOpen(false);
     };
+    // O menu usa posição fixa: fecha ao rolar ou redimensionar para não descolar do botão.
+    const closeMenu = () => setOpen(false);
 
     document.addEventListener('mousedown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', closeMenu, true);
+    window.addEventListener('resize', closeMenu);
     return () => {
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', closeMenu, true);
+      window.removeEventListener('resize', closeMenu);
     };
   }, [open]);
 
   return (
-    <DropdownMenuContext.Provider value={{ open, setOpen, triggerRef }}>
+    <DropdownMenuContext.Provider value={{ open, setOpen, triggerRef, contentRef }}>
       {children}
     </DropdownMenuContext.Provider>
   );
@@ -92,7 +98,6 @@ interface DropdownMenuContentProps {
   align?: 'start' | 'end' | 'center';
   className?: string;
   children: ReactNode;
-  onClose?: () => void;
 }
 
 export function DropdownMenuContent({ align = 'end', className, children }: DropdownMenuContentProps) {
@@ -115,7 +120,7 @@ export function DropdownMenuContent({ align = 'end', className, children }: Drop
 
   return createPortal(
     <div
-      id="hm-dropdown-content"
+      ref={context.contentRef}
       role="menu"
       className={cn(
         'fixed z-[600] min-w-[200px] rounded-md bg-background-tertiary p-1',

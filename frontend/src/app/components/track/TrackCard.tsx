@@ -63,7 +63,7 @@ export function TrackCard({ track, variant = 'default', onPlay, onClick, showArt
           onClick={handlePlayClick}
           className={cn(
             'absolute bottom-2 right-2 rounded-full bg-primary text-black p-0 shadow-xl',
-            'opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0',
+            'opacity-100 translate-y-0 sm:opacity-0 sm:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0',
             'transition-all duration-200 hover:scale-105 hover:bg-primary-light',
             variant === 'compact' ? 'w-9 h-9' : 'w-12 h-12'
           )}
@@ -110,7 +110,7 @@ export function TrackCard({ track, variant = 'default', onPlay, onClick, showArt
           <Button
             variant="ghost"
             size="icon"
-            className="absolute top-4 right-4 p-1 bg-black/60 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+            className="absolute top-4 right-4 p-1 bg-black/60 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
             onClick={(e) => e.stopPropagation()}
             aria-label="Mais opções"
           >

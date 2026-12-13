@@ -8,7 +8,7 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { cn } from '@/lib/utils';
+import { toApiSortBy } from '@/lib/utils';
 import { api } from '@/lib/api';
 import { useLibraryStore } from '@/state/libraryStore';
 import { useAuth } from '@/hooks/auth/useAuth';
@@ -32,7 +32,7 @@ export function PlaylistsTab() {
       const params: any = {
         page: pageParam,
         limit: 50,
-        sortBy,
+        sortBy: toApiSortBy(sortBy),
         sortOrder,
         userId: user?.id,
       };

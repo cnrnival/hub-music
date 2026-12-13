@@ -73,7 +73,7 @@ export function HeroSection({ item, onPlay, onClick }: HeroSectionProps) {
 
       <div className="relative flex flex-col md:flex-row items-start md:items-center gap-6 md:gap-8">
         {/* Cover Art */}
-        <div className="relative flex-shrink-0 w-48 h-48 md:w-64 md:h-64 lg:w-72 lg:h-72 rounded-xl overflow-hidden shadow-2xl">
+        <div className="relative flex-shrink-0 w-48 h-48 md:w-64 md:h-64 lg:w-72 lg:h-72 mx-auto md:mx-0 rounded-xl overflow-hidden shadow-2xl">
           {item.coverUrl ? (
             <img
               src={item.coverUrl}
@@ -119,13 +119,13 @@ export function HeroSection({ item, onPlay, onClick }: HeroSectionProps) {
           )}
 
           {/* Title */}
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-text-primary truncate mb-2">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-text-primary break-words mb-2">
             {item.title}
           </h1>
 
           {/* Subtitle */}
           {item.subtitle && (
-            <p className="text-text-secondary text-lg md:text-xl mb-4 truncate">{item.subtitle}</p>
+            <p className="text-text-secondary text-lg md:text-xl mb-4">{item.subtitle}</p>
           )}
 
           {/* Stats */}

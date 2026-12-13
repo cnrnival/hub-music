@@ -100,8 +100,15 @@ export const usePlayerStore = create<PlayerState>()(
 
       // --- Playback Actions ---
 
-      play: async (context: PlayContext, options?: { startPosition?: number }) => {
+      play: async (contextOrTrack: PlayContext | Track, options?: { startPosition?: number }) => {
         const audio = useAudioStore.getState();
+
+        // Aceita tanto um contexto quanto uma faixa direta (`play(track)`).
+        // Accepts either a context or a single track (`play(track)`).
+        const context: PlayContext =
+          'audioUrl' in (contextOrTrack as any) && !('type' in (contextOrTrack as any))
+            ? { type: 'queue', queue: [createQueuedTrack(contextOrTrack as Track)] }
+            : (contextOrTrack as PlayContext);
 
         const { tracks, startIndex } = await fetchTracksForContext(context);
         if (tracks.length === 0) return;
@@ -125,11 +132,20 @@ export const usePlayerStore = create<PlayerState>()(
 
         // Play via audio hook
         const howl = audio.createHowl(firstTrack.streamUrl || firstTrack.audioUrl);
-        howl.once('load', () => {
+
+        // Se o áudio já carregou, toca agora; senão, espera o evento de load.
+        // If the audio is already loaded, play now; otherwise wait for the load event.
+        const start = () => {
           set({ duration: howl.duration() });
           howl.seek(options?.startPosition ?? 0);
           howl.play();
-        });
+        };
+
+        if (howl.state() === 'loaded') {
+          start();
+        } else {
+          howl.once('load', start);
+        }
         howl.on('end', () => get().next());
         howl.on('play', () => set({ isPlaying: true }));
         howl.on('pause', () => set({ isPlaying: false }));

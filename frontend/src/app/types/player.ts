@@ -87,7 +87,7 @@ export interface PlayerState {
   devicePickerOpen: boolean;
 
   // Actions — Playback
-  play: (context: PlayContext, options?: { startPosition?: number }) => Promise<void>;
+  play: (context: PlayContext | Track, options?: { startPosition?: number }) => Promise<void>;
   pause: () => void;
   togglePlay: () => void;
   seek: (seconds: number) => void;

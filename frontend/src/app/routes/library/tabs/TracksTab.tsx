@@ -8,7 +8,7 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { cn } from '@/lib/utils';
+import { toApiSortBy } from '@/lib/utils';
 import { api } from '@/lib/api';
 import { useLibraryStore } from '@/state/libraryStore';
 import { useAuth } from '@/hooks/auth/useAuth';
@@ -17,7 +17,7 @@ import { TrackCard } from '@/components/track/TrackCard';
 import { TrackRow } from '@/components/track/TrackRow';
 import { TrackSkeleton } from '@/components/track/TrackSkeleton';
 import { EmptyState } from '@/common/EmptyState';
-import { Plus, Music, Heart } from 'lucide-react';
+import { Plus, Music } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { LibraryLoginPrompt } from '../LibraryLoginPrompt';
 
@@ -32,7 +32,7 @@ export function TracksTab() {
       const params: any = {
         page: pageParam,
         limit: 50,
-        sortBy,
+        sortBy: toApiSortBy(sortBy),
         sortOrder,
         userId: user?.id,
       };

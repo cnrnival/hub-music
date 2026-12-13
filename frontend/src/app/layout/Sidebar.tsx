@@ -14,15 +14,12 @@ import {
   Search,
   Library,
   Plus,
-  Heart,
   ListMusic,
+  Music,
   User,
   ChevronLeft,
   ChevronRight,
   Settings,
-  Bell,
-  Moon,
-  Sun,
   LogOut,
   Menu,
   X,
@@ -127,7 +124,7 @@ export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile
   return (
     <aside
       className={cn(
-        'fixed left-0 top-0 z-40 h-screen bg-background border-r border-border transition-all duration-300 flex flex-col',
+        'fixed left-0 top-0 z-40 h-[calc(100dvh-72px)] lg:h-screen bg-background border-r border-border transition-all duration-300 flex flex-col',
         collapsed ? 'w-16' : 'w-64',
         mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       )}
@@ -147,7 +144,7 @@ export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile
             size="icon"
             onClick={() => onToggleCollapse(!collapsed)}
             aria-label={collapsed ? 'Expandir sidebar' : 'Colapsar sidebar'}
-            className={cn('flex-shrink-0', collapsed && 'ml-auto')}
+            className={cn('hidden lg:flex flex-shrink-0', collapsed && 'ml-auto')}
           >
             {collapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
           </Button>
@@ -287,4 +284,3 @@ export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile
   );
 }
 
-import { Music } from 'lucide-react';

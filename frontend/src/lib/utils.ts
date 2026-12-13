@@ -175,3 +175,17 @@ export function clamp(value: number, min: number, max: number): number {
 export function lerp(start: number, end: number, factor: number): number {
   return start + (end - start) * factor;
 }
+/**
+ * Converte a ordenação da biblioteca para os valores aceitos pela API.
+ * Maps library sort options to the values the API accepts.
+ */
+export function toApiSortBy(sortBy?: string): 'createdAt' | 'title' | 'playCount' {
+  switch (sortBy) {
+    case 'alphabetical':
+      return 'title';
+    case 'popularity':
+      return 'playCount';
+    default:
+      return 'createdAt';
+  }
+}

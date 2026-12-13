@@ -7,7 +7,6 @@
  */
 
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import {
   Music,
@@ -42,8 +41,6 @@ export function LibraryHub() {
   const navigate = useNavigate();
   const { activeTab, setActiveTab, viewMode, setViewMode, sortBy, setSortBy, sortOrder, setSortOrder, filters, setFilters, clearFilters } = useLibraryStore();
   const { play } = usePlayer();
-  const [showSortMenu, setShowSortMenu] = useState(false);
-  const [showFilterMenu, setShowFilterMenu] = useState(false);
 
   // Get current tab from URL
   const currentPath = location.pathname.replace('/library', '') || '/tracks';
@@ -68,23 +65,23 @@ export function LibraryHub() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuItem onClick={() => { setFilters({ source: 'all' }); setShowFilterMenu(false); }}>
+              <DropdownMenuItem onClick={() => { setFilters({ source: 'all' }); }}>
                 Todas as fontes
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { setFilters({ source: 'local' }); setShowFilterMenu(false); }}>
+              <DropdownMenuItem onClick={() => { setFilters({ source: 'local' }); }}>
                 <Badge variant="primary" className="mr-2">LOCAL</Badge> Uploads locais
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { setFilters({ source: 'deezer' }); setShowFilterMenu(false); }}>
+              <DropdownMenuItem onClick={() => { setFilters({ source: 'deezer' }); }}>
                 <Badge variant="secondary" className="mr-2">DEEZER</Badge> Deezer
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { setFilters({ source: 'freetouse' }); setShowFilterMenu(false); }}>
+              <DropdownMenuItem onClick={() => { setFilters({ source: 'freetouse' }); }}>
                 <Badge variant="success" className="mr-2">FREE</Badge> Free To Use
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { setFilters({ source: 'jamendo' }); setShowFilterMenu(false); }}>
+              <DropdownMenuItem onClick={() => { setFilters({ source: 'jamendo' }); }}>
                 <Badge variant="warning" className="mr-2">JAMENDO</Badge> Jamendo
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-error" onClick={() => { clearFilters(); setShowFilterMenu(false); }}>
+              <DropdownMenuItem className="text-error" onClick={() => { clearFilters(); }}>
                 Limpar filtros
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -170,11 +167,11 @@ export function LibraryHub() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => { setSortBy('recent'); setShowSortMenu(false); }}>Recentes</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { setSortBy('alphabetical'); setShowSortMenu(false); }}>A-Z</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { setSortBy('artist'); setShowSortMenu(false); }}>Artista</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { setSortBy('duration'); setShowSortMenu(false); }}>Duração</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => { setSortBy('popularity'); setShowSortMenu(false); }}>Popularidade</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { setSortBy('recent'); }}>Recentes</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { setSortBy('alphabetical'); }}>A-Z</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { setSortBy('artist'); }}>Artista</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { setSortBy('duration'); }}>Duração</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { setSortBy('popularity'); }}>Popularidade</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 

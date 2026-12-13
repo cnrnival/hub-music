@@ -397,7 +397,7 @@ function EpisodeNotFound() {
       <EmptyState
         title="Episódio não encontrado"
         description="O episódio que você procura não existe ou foi removido."
-        action={{ label: 'Voltar ao início', onClick: () => window.history.back() }}
+        action={<Button onClick={() => window.history.back()}>Voltar ao início</Button>}
       />
     </div>
   );

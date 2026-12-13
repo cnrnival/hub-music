@@ -6,9 +6,8 @@
  * @languages pt-BR / en-US
  */
 
-import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/utils';
-import { Play, Heart, MoreHorizontal, User, UserPlus, Music, Check, Share2 } from 'lucide-react';
+import { Play, Heart, MoreHorizontal, User, UserPlus, UserCheck, Music, Check, Share2 } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Badge } from '@/ui/badge';
 import { Avatar } from '@/ui/avatar';
@@ -49,7 +48,7 @@ export function ArtistCard({ artist, onPlay, onClick }: ArtistCardProps) {
         )}
 
         {/* Play button */}
-        <div className="absolute bottom-2 right-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+        <div className="absolute bottom-2 right-2 opacity-100 translate-y-0 sm:opacity-0 sm:translate-y-2 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-200">
           <Button
             onClick={handlePlayClick}
             className="w-12 h-12 rounded-full bg-primary text-black hover:bg-primary-light hover:scale-105 shadow-xl transition-all p-0"
@@ -87,8 +86,17 @@ export function ArtistCard({ artist, onPlay, onClick }: ArtistCardProps) {
             className="flex-1 gap-1"
             onClick={(e) => { e.stopPropagation(); }}
           >
-            <UserPlus className="w-4 h-4" />
-            Seguir
+            {artist.isFollowing ? (
+              <>
+                <UserCheck className="w-4 h-4" />
+                Seguindo
+              </>
+            ) : (
+              <>
+                <UserPlus className="w-4 h-4" />
+                Seguir
+              </>
+            )}
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

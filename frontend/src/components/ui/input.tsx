@@ -33,7 +33,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             'w-full rounded-xl bg-background-tertiary border px-4 py-3 text-text-primary placeholder-text-muted transition-all duration-200 focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed',
             error
               ? 'border-error focus:border-error'
-              : 'border-border hover:border-border-light focus:border-primary'
+              : 'border-border hover:border-border-light focus:border-primary',
+            className
           )}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
@@ -78,6 +79,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           id={textareaId}
           className={cn(
             'w-full rounded-xl bg-background-tertiary border px-4 py-3 text-text-primary placeholder-text-muted transition-all duration-200 focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed resize-y min-h-[100px]',
+            className,
             error
               ? 'border-error focus:border-error'
               : 'border-border hover:border-border-light focus:border-primary'

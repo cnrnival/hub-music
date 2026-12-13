@@ -14,7 +14,7 @@ import { Input } from '@/ui/input';
 import { ScrollArea } from '@/ui/scroll-area';
 import { Avatar } from '@/ui/avatar';
 import { Badge } from '@/ui/badge';
-import { useSearchStore } from '@/state/searchStore';
+import { useSearchStore, type RecentSearch } from '@/state/searchStore';
 
 interface SearchSuggestion {
   type: 'track' | 'artist' | 'album' | 'playlist' | 'show' | 'query';
@@ -38,9 +38,11 @@ export function SearchPage() {
 
   const { recentSearches: storeRecentSearches, addRecentSearch, clearRecentSearches } = useSearchStore();
 
+
   // Load recent searches and trending on mount
   useEffect(() => {
-    setRecentSearches(storeRecentSearches);
+    // O store persistido pode ter itens no formato antigo (string).
+    setRecentSearches(storeRecentSearches.map((s: RecentSearch | string) => (typeof s === 'string' ? s : s.query)));
   }, [storeRecentSearches]);
 
   // Debounced search suggestions

@@ -360,7 +360,7 @@ function ShowNotFound() {
       <EmptyState
         title="Show não encontrado"
         description="O show que você procura não existe ou foi removido."
-        action={{ label: 'Voltar ao início', onClick: () => window.history.back() }}
+        action={<Button onClick={() => window.history.back()}>Voltar ao início</Button>}
       />
     </div>
   );
