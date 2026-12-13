@@ -33,15 +33,15 @@ services:
       - key: FRONTEND_URL
         sync: false
       - key: JWT_SECRET
-        generate: true
+        generateValue: true
       - key: JWT_REFRESH_SECRET
-        generate: true
+        generateValue: true
       - key: JWT_EXPIRES_IN
         value: "15m"
       - key: JWT_REFRESH_EXPIRES_IN
         value: "7d"
       - key: COOKIE_SECRET
-        generate: true
+        generateValue: true
       - key: API_URL
         sync: false
       - key: DEEZER_API_URL

@@ -57,8 +57,10 @@ O Hub Music está configurado para rodar totalmente na nuvem:
 
 - **Backend:** [Render](https://render.com) (Node.js + Fastify + Prisma + PostgreSQL)
 - **Frontend:** [Vercel](https://vercel.com) (React 18 + Vite)
-- **Banco:** PostgreSQL gerenciado pelo Render (nativo, sem instalação)
+- **Banco:** um PostgreSQL gerenciado pelo Render
 - **Sem upload de músicas dos artistas** — apenas APIs públicas (Deezer, MusicBrainz, etc.)
+
+São necessários **um projeto no Vercel** para o frontend e **um Web Service no Render** para a API. O PostgreSQL é um recurso adicional do Render, não um segundo Web Service. O `render.yaml` configura somente a API; crie o banco separadamente e informe sua Internal Database URL em `DATABASE_URL`.
 
 ### Pré-requisitos
 
@@ -68,39 +70,28 @@ O Hub Music está configurado para rodar totalmente na nuvem:
 
 ---
 
-### 1️⃣ Banco de Dados (Render Gerenciado)
+### 1️⃣ Banco de Dados (Render)
 
-O Render oferece banco de dados PostgreSQL nativo! Quando você conectar seu GitHub ao Render, ele cria o banco automaticamente.
-
-O `render.yaml` inclui o serviço de banco — nada para configurar manualmente.
+No Render, crie um banco PostgreSQL na mesma região do backend e copie a **Internal Database URL**. O arquivo `render.yaml` não cria o banco.
 
 ---
 
 ### 2️⃣ Backend no Render
 
-1. Conecte seu GitHub ao [Render](https://render.com)
-2. Crie um **Web Service** selecionando seu repositório `hub-music`
-3. Nas configurações:
-   - **Root Directory:** `backend`
-   - **Build Command:** `npm install && npx prisma generate && npx prisma migrate deploy`
-   - **Start Command:** `npm start`
-4. Adicione as variáveis de ambiente no painel do Render:
+1. No Render, crie um **Blueprint** a partir do repositório e use o `render.yaml` da raiz para configurar o serviço.
+2. No painel, configure as três variáveis de ambiente da implantação marcadas como `sync: false`:
 
 | Variável | Valor de exemplo |
 |----------|-----------------|
-| `NODE_ENV` | `production` |
-| `PORT` | `10000` |
-| `JWT_SECRET` | `sua-chave-secreta-muito-longa` |
-| `JWT_REFRESH_SECRET` | `outra-chave-diferente` |
-| `JWT_EXPIRES_IN` | `15m` |
-| `JWT_REFRESH_EXPIRES_IN` | `7d` |
-| `COOKIE_SECRET` | `sua-chave-de-cookie-secreta` |
+| `DATABASE_URL` | Internal Database URL do PostgreSQL criado no Render |
 | `FRONTEND_URL` | `https://seu-app.vercel.app` |
-| `API_URL` | `https://seu-backend.onrender.com` |
+| `API_URL` | URL pública do Web Service, por exemplo `https://hub-music-backend.onrender.com` |
 
-O `DATABASE_URL` é obtido automaticamente do banco PostgreSQL criado pelo Render.
+O `render.yaml` gera os segredos JWT e de cookie e configura `NODE_ENV`, `PORT` e os comandos de build/start. Se optar por criar o Web Service manualmente, use `backend` como Root Directory, `npm install && npx prisma generate && npm run build && npx prisma migrate deploy` como Build Command e `npm start` como Start Command, além de configurar essas mesmas variáveis.
 
-O Render usará o arquivo `render.yaml` na raiz do projeto para configurar automaticamente.
+As variáveis de credenciais das integrações Jamendo/SoundCloud também estão marcadas como `sync: false`; preencha-as somente se for usar essas integrações.
+
+Após o primeiro deploy, confirme que `https://seu-backend.onrender.com/health` responde com `{"status":"ok",...}`.
 
 ---
 
@@ -112,10 +103,9 @@ O Render usará o arquivo `render.yaml` na raiz do projeto para configurar autom
    - **Root Directory:** `frontend`
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-   - **Install Command:** `npm install`
-   - **Dev Command:** `npm run dev`
 4. Adicione a variável de ambiente:
-   - **`VITE_API_URL`**: `https://seu-backend.onrender.com`
+   - **`VITE_API_URL`**: `https://seu-backend.onrender.com` (sem `/api` no final)
+5. Faça o deploy e atualize `FRONTEND_URL` no Render para a URL final do projeto Vercel.
 
 ---
 
@@ -154,44 +144,37 @@ O front estará em **http://localhost:5173** e o back em **http://localhost:3000
 
 ## 🌐 Deploy no Render (Produção)
 
-O backend está configurado para deploy no [Render](https://render.com) usando o arquivo `render.yaml`.
+O backend está configurado para deploy no [Render](https://render.com) usando o arquivo `render.yaml`. Para a arquitetura recomendada, hospede o frontend no Vercel e use um PostgreSQL gerenciado pelo Render.
 
 ### Pré-requisitos para produção
 
-- Um repositório no GitHub com o código do backend
-- Um frontend hospedado (ex: [Vercel](https://vercel.com))
+- Um repositório no GitHub
+- Um banco PostgreSQL criado no Render
+- Um frontend hospedado (por exemplo, no [Vercel](https://vercel.com))
 
 ### Passos
 
-1. No Render, crie um novo **Web Service** conectando seu GitHub
-2. O Render cria automaticamente o banco PostgreSQL (`hub-music-db`)
-3. Use o arquivo `render.yaml` na raiz do projeto para configurar automaticamente
-4. Configure as variáveis de ambiente no painel do Render:
+1. Crie o PostgreSQL no Render e copie sua Internal Database URL.
+2. Crie um **Blueprint** conectado ao repositório e use `render.yaml`.
+3. Configure as variáveis `DATABASE_URL`, `FRONTEND_URL` e `API_URL` no painel do Render:
 
 | Variável | Valor de exemplo |
 |----------|-----------------|
-| `NODE_ENV` | `production` |
-| `PORT` | `10000` |
 | `DATABASE_URL` | Internal Database URL do banco PostgreSQL |
-| `JWT_SECRET` | Chave secreta longa e aleatória |
-| `JWT_REFRESH_SECRET` | Chave secreta longa e aleatória |
-| `JWT_EXPIRES_IN` | `15m` |
-| `JWT_REFRESH_EXPIRES_IN` | `7d` |
-| `COOKIE_SECRET` | Chave secreta de cookie |
 | `FRONTEND_URL` | URL do seu frontend no Vercel/Render |
 | `API_URL` | URL do seu backend no Render |
 
-5. O comando de build executa: `npm install && npx prisma generate && npx prisma migrate deploy`
-6. O comando de start executa: `npm start`
+Os segredos JWT e de cookie, `PORT`, e os comandos de build/start já estão definidos no `render.yaml`. O build executa `prisma migrate deploy`; portanto, `DATABASE_URL` precisa estar configurada antes do deploy.
 
 **Checklist antes do deploy:**
-- [ ] Banco PostgreSQL criado no Render
+- [ ] Banco PostgreSQL criado no Render e na mesma região do backend
 - [ ] `DATABASE_URL` configurada
 - [ ] `FRONTEND_URL` configurada
-- [ ] `npm run build` testado localmente
-- [ ] `npx prisma migrate deploy` testado com banco real
+- [ ] `API_URL` configurada
+- [ ] Build concluído e endpoint `/health` respondendo
+- [ ] Login/cadastro verificados no domínio Vercel
 
-O frontend pode ser hospedado separadamente no Vercel — veja o arquivo `DEPLOY_VERCEL.md`.
+Configure o frontend separadamente no Vercel conforme a seção anterior. O cookie de autenticação já usa `SameSite=None; Secure` em produção, necessário para chamadas entre os domínios padrão do Vercel e Render.
 
 ---
 
