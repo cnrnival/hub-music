@@ -141,7 +141,6 @@ export function DropdownMenuContent({ align = 'end', className, children }: Drop
         transform:
           align === 'end' ? 'translateX(-100%)' : align === 'center' ? 'translateX(-50%)' : undefined,
       }}
-      onClick={() => context.setOpen(false)}
     >
       {children}
     </div>,

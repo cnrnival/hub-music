@@ -276,13 +276,7 @@ export function HomePage() {
           </h1>
 
           {/* Hero Section */}
-          {data.hero && (
-            <HeroSection
-              item={data.hero}
-              onPlay={() => {}}
-              onClick={() => {}}
-            />
-          )}
+          {data.hero && <HeroSection item={data.hero} />}
 
           {/* Chips Row - Genres */}
           <ChipsRow
