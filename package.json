@@ -24,7 +24,7 @@
     "db:migrate": "npm run prisma:migrate --workspace=backend",
     "db:migrate:deploy": "npm run prisma:migrate:deploy --workspace=backend",
     "db:seed": "npm run db:seed --workspace=backend",
-    "prepare": "husky install"
+    "prepare": "node -e \"try { require.resolve('husky'); } catch (error) { if (error.code === 'MODULE_NOT_FOUND') process.exit(0); throw error; } require('child_process').execSync('husky install', { stdio: 'inherit' });\""
   },
   "devDependencies": {
     "concurrently": "^8.2.0",
