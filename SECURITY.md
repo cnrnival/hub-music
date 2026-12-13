@@ -12,10 +12,7 @@
 
 **Não abra issues públicas** para relatar vulnerabilidades de segurança.
 
-Entre em contato diretamente:
-
-- **E-mail:** seguranca@hubmusic.local
-- **GitHub Security Advisories:** [abrir advisory](https://github.com/seu-usuario/hub-music/security/advisories/new)
+Envie um relatório privado pelo [GitHub Security Advisory](https://github.com/cnrnival/hub-music/security/advisories/new). Não inclua credenciais ou tokens no relatório; use dados de teste para reproduzir o problema.
 
 ### O que incluir no relatório
 
@@ -55,5 +52,5 @@ Entre em contato diretamente:
 
 ## 📬 Contato de Segurança
 
-- **E-mail:** seguranca@hubmusic.local
-- **Resposta esperada:** em até 72 horas
+- **Canal privado:** [GitHub Security Advisory](https://github.com/cnrnival/hub-music/security/advisories/new)
+- **Prazo-alvo para primeira resposta:** até 72 horas

@@ -151,6 +151,10 @@ export async function getDeezerChart(country: 'br' | 'global', limit = 20): Prom
     }
 
     const data: DeezerSearchResponse = await response.json();
+    if (!Array.isArray(data.data)) {
+      throw new Error('Deezer API returned an invalid chart response');
+    }
+
     return data.data.map(transformDeezerTrack);
   }, { ttl: CACHE_TTL });
 }

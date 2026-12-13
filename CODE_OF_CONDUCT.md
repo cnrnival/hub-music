@@ -44,7 +44,7 @@ Este Código de Conduta se aplica a todos os espaços da comunidade, e também s
 
 ## Aplicação
 
-Instâncias de comportamento abusivo, assediador ou inaceitável podem ser relatadas entrando em contato com a equipe do projeto em: conduta@hubmusic.local. Todas as reclamações serão revisadas e investigadas de forma rápida e justa.
+Instâncias de comportamento abusivo, assediador ou inaceitável podem ser relatadas privadamente à equipe mantenedora pelo [perfil do projeto no GitHub](https://github.com/cnrnival). Não publique informações pessoais nem detalhes sensíveis em issues públicas. As reclamações serão revisadas com confidencialidade e de forma justa.
 
 Todos os líderes da comunidade são obrigados a respeitar a privacidade e segurança do repórter de qualquer incidente.
 

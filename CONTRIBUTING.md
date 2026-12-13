@@ -6,30 +6,18 @@ Obrigado por querer contribuir! O Hub Music é um projeto open source e toda con
 
 ## 📋 Como Começar
 
-1. **Faça um fork** do repositório
+1. **Faça um fork** de [cnrnival/hub-music](https://github.com/cnrnival/hub-music)
 2. **Clone o seu fork**:
    ```bash
-   git clone https://github.com/seu-usuario/hub-music.git
+   git clone https://github.com/<seu-usuario>/hub-music.git
    cd hub-music
    ```
+   Substitua `<seu-usuario>` pelo nome da sua conta depois de fazer o fork.
 3. **Crie uma branch** para sua feature:
    ```bash
    git checkout -b feature/minha-feature
    ```
-4. **Instale as dependências**:
-   ```bash
-   # Backend
-   cd backend && npm install
-
-   # Frontend
-   cd ../frontend && npm install
-   ```
-5. **Configure o ambiente**:
-   ```bash
-   cd backend
-   cp .env.example .env
-   # Edite o .env com seus valores
-   ```
+4. **Prepare o ambiente local** seguindo [Desenvolvimento Local no README](README.md). Essa seção cobre Node.js/npm, instalação das dependências, arquivos `.env`, PostgreSQL, migrações Prisma e seed.
 
 ---
 
@@ -96,8 +84,7 @@ docs(readme): add deploy instructions
 
 ## 🔒 Segurança
 
-Se você encontrar uma vulnerabilidade de segurança, **não abra uma issue pública**.  
-Envie um e-mail para: **seguranca@hubmusic.local** ou use o [GitHub Security Advisory](https://github.com/seu-usuario/hub-music/security/advisories).
+Se você encontrar uma vulnerabilidade de segurança, **não abra uma issue pública**. Siga o processo privado descrito em [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -109,8 +96,7 @@ Este projeto está licenciado sob a [MIT License](LICENSE). Ao contribuir, você
 
 ## 👥 Comunidade
 
-- **Issues:** [https://github.com/seu-usuario/hub-music/issues](https://github.com/seu-usuario/hub-music/issues)
-- **Discussões:** [https://github.com/seu-usuario/hub-music/discussions](https://github.com/seu-usuario/hub-music/discussions)
+- **Issues:** [cnrnival/hub-music/issues](https://github.com/cnrnival/hub-music/issues)
 
 ---
 

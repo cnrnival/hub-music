@@ -119,34 +119,59 @@ O Render usará o arquivo `render.yaml` na raiz do projeto para configurar autom
 
 ---
 
-### 4️⃣ Rodar Localmente (Opcional - apenas para desenvolvimento)
+### 4️⃣ Desenvolvimento Local
 
-Se quiser testar localmente antes do deploy, você precisa de um banco PostgreSQL:
+#### Pré-requisitos
+
+- Node.js 20 ou superior e npm 10 ou superior
+- PostgreSQL 15 ou superior, local ou gerenciado
+
+#### Instalação e configuração
+
+Na raiz do repositório, instale as dependências e crie os arquivos de ambiente:
 
 ```powershell
-# Banco local (opcional - sobe PostgreSQL embutido)
-cd backend
-bun run db:local
+npm ci --prefix backend --workspaces=false
+npm ci --prefix frontend --workspaces=false
+Copy-Item backend\.env.example backend\.env
+Copy-Item frontend\.env.example frontend\.env
+```
 
-# Backend (outro terminal)
+No macOS/Linux, use `cp backend/.env.example backend/.env` e `cp frontend/.env.example frontend/.env`.
+
+Edite `backend/.env` e configure `DATABASE_URL`. Para usar o PostgreSQL embutido do projeto, inicie-o em um terminal:
+
+```powershell
 cd backend
-npm install
-cp .env.example .env
-# Edite o .env com sua DATABASE_URL do PostgreSQL
+npm run db:local
+```
+
+Nesse caso, configure `DATABASE_URL` como `postgresql://postgres:postgres@localhost:55432/hubmusic` e mantenha o terminal aberto. Se usar outro PostgreSQL, informe a URL fornecida pelo seu servidor.
+
+Edite `frontend/.env` e configure `VITE_API_URL=http://localhost:3000`.
+
+#### Migrações e seed
+
+Em outro terminal, execute:
+
+```powershell
+cd backend
 npm run prisma:generate
 npm run prisma:migrate
-npx tsx prisma/seed.ts
-npm run dev
-
-# Frontend (outro terminal)
-cd frontend
-npm install
+npm run db:seed
 npm run dev
 ```
 
-O front estará em **http://localhost:5173** e o back em **http://localhost:3000**.
+Em um terceiro terminal, inicie o frontend:
 
-**Credenciais de teste (após rodar o seed):**
+```powershell
+cd frontend
+npm run dev
+```
+
+O frontend ficará em **http://localhost:5173** e a API em **http://localhost:3000**.
+
+**Credenciais de demonstração (após executar o seed):**
 - Email: `demo@hubmusic.local` | Senha: `demo1234`
 - Email: `artist@hubmusic.local` | Senha: `demo1234`
 
@@ -191,7 +216,7 @@ O backend está configurado para deploy no [Render](https://render.com) usando o
 - [ ] `npm run build` testado localmente
 - [ ] `npx prisma migrate deploy` testado com banco real
 
-O frontend pode ser hospedado separadamente no Vercel — veja o arquivo `DEPLOY_VERCEL.md`.
+O frontend pode ser hospedado separadamente no Vercel — veja a seção **Frontend no Vercel** acima.
 
 ---
 
@@ -258,10 +283,7 @@ O Hub Music é open source e sua contribuição é bem-vinda!
 
 ## 📬 Contato
 
-Tem uma sugestão ou encontrou um bug? Abra uma issue no GitHub ou entre em contato:
-
-- **GitHub Issues:** [https://github.com/seu-usuario/hub-music/issues](https://github.com/seu-usuario/hub-music/issues)
-- **Email:** contato@hubmusic.local
+Tem uma sugestão ou encontrou um bug? Abra uma [issue no GitHub](https://github.com/cnrnival/hub-music/issues). Para vulnerabilidades, siga as instruções de [SECURITY.md](SECURITY.md).
 
 ---
 
