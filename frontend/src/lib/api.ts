@@ -249,6 +249,10 @@ class ApiClient {
     return this.client.get('/search/suggest', { params: { q, limit } });
   }
 
+  async getMusicChart(country: 'br' | 'global', limit?: number) {
+    return this.client.get('/public/deezer/chart', { params: { country, limit } });
+  }
+
   async getTrending() {
     return this.client.get('/search/trending');
   }

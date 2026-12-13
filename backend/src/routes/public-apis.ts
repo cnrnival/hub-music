@@ -13,6 +13,7 @@ import { ValidationError } from '../utils/errors.js';
 // Deezer
 import {
   searchDeezer,
+  getDeezerChart,
   getDeezerTrack,
   getDeezerArtist,
   getDeezerAlbum,
@@ -92,6 +93,15 @@ const lyricsQuerySchema = z.object({
 
 export async function publicApiRoutes(fastify: FastifyInstance) {
   // ========== DEEZER ==========
+  fastify.get('/deezer/chart', async (request: FastifyRequest) => {
+    const { country, limit } = z.object({
+      country: z.enum(['br', 'global']).default('global'),
+      limit: z.coerce.number().min(1).max(50).default(20)
+    }).parse(request.query);
+    const tracks = await getDeezerChart(country, limit);
+    return { tracks };
+  });
+
   fastify.get('/deezer/search', {
     schema: {
       querystring: {

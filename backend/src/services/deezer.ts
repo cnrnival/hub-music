@@ -133,6 +133,28 @@ export async function searchDeezer(query: string, limit = 20): Promise<{
   }, { ttl: CACHE_TTL });
 }
 
+export async function getDeezerChart(country: 'br' | 'global', limit = 20): Promise<any[]> {
+  const cacheKey = `deezer:chart:${country}:${limit}`;
+  return getOrSet(cacheKey, async () => {
+    const url = new URL(`${DEEZER_API}/chart/0/tracks`);
+    url.searchParams.set('limit', String(limit));
+    if (country !== 'global') {
+      url.searchParams.set('country', country.toUpperCase());
+    }
+
+    const response = await fetch(url, {
+      headers: { 'User-Agent': 'HubMusic/1.0' }
+    });
+
+    if (!response.ok) {
+      throw new Error(`Deezer API error: ${response.status}`);
+    }
+
+    const data: DeezerSearchResponse = await response.json();
+    return data.data.map(transformDeezerTrack);
+  }, { ttl: CACHE_TTL });
+}
+
 export async function getDeezerTrack(id: number): Promise<any> {
   const cacheKey = `deezer:track:${id}`;
   return getOrSet(cacheKey, async () => {
