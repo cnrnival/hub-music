@@ -10,7 +10,7 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { hashPassword, verifyPassword } from '../lib/password.js';
 import { prisma } from '../utils/prisma.js';
-import { ConflictError, ValidationError } from '../utils/errors.js';
+import { ConflictError, UnauthorizedError, ValidationError } from '../utils/errors.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { accessCookieOptions, refreshCookieOptions, clearCookieOptions } from '../lib/cookies.js';
 
@@ -28,7 +28,8 @@ const registerSchema = z.object({
 
 const loginSchema = z.object({
   email: z.string().email(),
-  password: z.string()
+  password: z.string(),
+  rememberMe: z.boolean().default(true)
 });
 
 export async function authRoutes(fastify: FastifyInstance) {
@@ -106,7 +107,7 @@ export async function authRoutes(fastify: FastifyInstance) {
     );
 
     const refreshToken = fastify.jwt.sign(
-      { userId: user.id },
+      { userId: user.id, rememberMe: true },
       { key: process.env.JWT_REFRESH_SECRET!, expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
     );
 
@@ -125,12 +126,13 @@ export async function authRoutes(fastify: FastifyInstance) {
         required: ['email', 'password'],
         properties: {
           email: { type: 'string', format: 'email' },
-          password: { type: 'string' }
+          password: { type: 'string' },
+          rememberMe: { type: 'boolean', default: true }
         }
       }
     }
   }, async (request: FastifyRequest, reply: FastifyReply) => {
-    const { email, password } = loginSchema.parse(request.body);
+    const { email, password, rememberMe } = loginSchema.parse(request.body);
 
     const user = await prisma.user.findUnique({
       where: { email }
@@ -153,13 +155,13 @@ export async function authRoutes(fastify: FastifyInstance) {
     );
 
     const refreshToken = fastify.jwt.sign(
-      { userId: user.id },
+      { userId: user.id, rememberMe },
       { key: process.env.JWT_REFRESH_SECRET!, expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
     );
 
     // Set cookies
     reply.setCookie('accessToken', accessToken, accessCookieOptions());
-    reply.setCookie('refreshToken', refreshToken, refreshCookieOptions());
+    reply.setCookie('refreshToken', refreshToken, refreshCookieOptions(rememberMe));
 
     return {
       user: {
@@ -186,11 +188,11 @@ export async function authRoutes(fastify: FastifyInstance) {
     const refreshToken = request.cookies.refreshToken;
 
     if (!refreshToken) {
-      throw new ValidationError('Refresh token não fornecido');
+      throw new UnauthorizedError('Refresh token não fornecido');
     }
 
     try {
-      const decoded = await fastify.jwt.verify<{ userId: string }>(refreshToken, {
+      const decoded = await fastify.jwt.verify<{ userId: string; rememberMe?: boolean }>(refreshToken, {
         key: process.env.JWT_REFRESH_SECRET!
       });
 
@@ -201,21 +203,26 @@ export async function authRoutes(fastify: FastifyInstance) {
       );
 
       const newRefreshToken = fastify.jwt.sign(
-        { userId: decoded.userId },
+        { userId: decoded.userId, rememberMe: decoded.rememberMe ?? true },
         { key: process.env.JWT_REFRESH_SECRET!, expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
       );
 
       reply.setCookie('accessToken', newAccessToken, accessCookieOptions());
-      reply.setCookie('refreshToken', newRefreshToken, refreshCookieOptions());
+      reply.setCookie('refreshToken', newRefreshToken, refreshCookieOptions(decoded.rememberMe ?? true));
 
       return { message: 'Token renovado' };
     } catch (err) {
-      throw new ValidationError('Refresh token inválido ou expirado');
+      throw new UnauthorizedError('Refresh token inválido ou expirado');
     }
   });
 
   // Get current user (protegido / protected)
-  fastify.get('/me', { onRequest: authMiddleware }, async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get('/me', async (request: FastifyRequest, reply: FastifyReply) => {
+    if (!request.cookies.accessToken && !request.headers.authorization) {
+      return { user: null };
+    }
+
+    await authMiddleware(request, reply);
     const userId = (request as any).user?.id;
 
     if (!userId) {

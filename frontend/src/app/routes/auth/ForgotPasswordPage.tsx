@@ -13,12 +13,10 @@ import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/ui/card';
-import { useAuth } from '@/hooks/auth/useAuth';
 import { cn } from '@/lib/utils';
 
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
-  const { forgotPassword } = useAuth();
 
   // State
   const [step, setStep] = useState<'email' | 'code' | 'reset' | 'success'>('email');
@@ -53,7 +51,7 @@ export function ForgotPasswordPage() {
   const strengthLabels = ['Muito fraca', 'Fraca', 'Média', 'Forte', 'Muito forte'];
   const strengthColors = ['bg-error', 'bg-error', 'bg-warning', 'bg-success', 'bg-primary'];
 
-  const handleSendCode = async (e: React.FormEvent) => {
+  const handleSendCode = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -62,75 +60,21 @@ export function ForgotPasswordPage() {
       return;
     }
 
-    setIsLoading(true);
-    try {
-      await forgotPassword(email);
-      setSentEmail(email);
-      setStep('code');
-    } catch (err: any) {
-      setError(err.message || 'Erro ao enviar código. Tente novamente.');
-    } finally {
-      setIsLoading(false);
-    }
+    setError('A recuperação automática ainda não está configurada. Nenhum código foi enviado; entre em contato com o suporte do serviço.');
   };
 
-  const handleVerifyCode = async (e: React.FormEvent) => {
+  const handleVerifyCode = (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-
-    if (!isCodeValid) {
-      setError('Por favor, insira o código de 6 dígitos');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      // TODO: Call verify reset code API
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      setStep('reset');
-    } catch (err: any) {
-      setError(err.message || 'Código inválido ou expirado');
-    } finally {
-      setIsLoading(false);
-    }
+    setError('A verificação de código ainda não está disponível.');
   };
 
-  const handleResetPassword = async (e: React.FormEvent) => {
+  const handleResetPassword = (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-
-    if (!isPasswordValid) {
-      setError('A senha deve ter pelo menos 8 caracteres');
-      return;
-    }
-    if (!passwordsMatch) {
-      setError('As senhas não coincidem');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      // TODO: Call reset password API
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      setStep('success');
-    } catch (err: any) {
-      setError(err.message || 'Erro ao redefinir senha');
-    } finally {
-      setIsLoading(false);
-    }
+    setError('A redefinição de senha ainda não está disponível.');
   };
 
-  const handleResendCode = async () => {
-    setError(null);
-    setIsLoading(true);
-    try {
-      await forgotPassword(email);
-      // Show toast
-    } catch (err: any) {
-      setError(err.message || 'Erro ao reenviar código');
-    } finally {
-      setIsLoading(false);
-    }
+  const handleResendCode = () => {
+    setError('A recuperação automática ainda não está configurada; nenhum código pode ser reenviado.');
   };
 
   const handleBackToLogin = () => {
@@ -164,7 +108,7 @@ export function ForgotPasswordPage() {
               </div>
               <div className="text-left">
                 <p className="font-medium text-text-primary">Seguro e rápido</p>
-                <p className="text-sm">Código enviado para seu email</p>
+                <p className="text-sm">Recuperação automática indisponível</p>
               </div>
             </div>
             <div className="flex items-center justify-center gap-3 p-4 bg-background/50 rounded-xl border border-border-primary">

@@ -14,7 +14,8 @@ import { Button } from '@/ui/button';
 import { useDebouncedCallback } from '@/hooks/ui/useDebounce';
 import { useKeyboardShortcuts } from '@/hooks/ui/useKeyboardShortcuts';
 import { api } from '@/lib/api';
-import { useSearchStore } from '@/state/searchStore';
+import { useSearchStore, type RecentSearch } from '@/state/searchStore';
+import { useNavigate } from 'react-router-dom';
 
 interface SearchInputProps {
   value?: string;
@@ -44,6 +45,7 @@ export function SearchInput({
   showShortcuts = true,
   className,
 }: SearchInputProps) {
+  const navigate = useNavigate();
   const [uncontrolledValue, setUncontrolledValue] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -58,21 +60,31 @@ export function SearchInput({
   const suggestionsRef = useRef<HTMLDivElement>(null);
 
   const value = controlledValue ?? uncontrolledValue;
-  const setValue = controlledValue ? onChange : setUncontrolledValue;
+  const setValue = useCallback((nextValue: string) => {
+    if (controlledValue === undefined) setUncontrolledValue(nextValue);
+    onChange?.(nextValue);
+  }, [controlledValue, onChange]);
 
-  const { recentSearches: storedRecent } = useSearchStore();
+  const {
+    recentSearches: storedRecent,
+    addRecentSearch,
+    removeRecentSearch,
+  } = useSearchStore();
 
   // Load recent searches on mount
   useEffect(() => {
-    setRecentSearches(storedRecent);
+    setRecentSearches(storedRecent.map((search: RecentSearch | string) =>
+      typeof search === 'string' ? search : search.query
+    ));
   }, [storedRecent]);
 
   // Load trending searches
   useEffect(() => {
-    api.getTrending().then((res) => {
-      const list = res.data?.trending ?? res.data ?? [];
-      setTrendingSearches((Array.isArray(list) ? list : []).slice(0, 5));
-    }).catch(() => {});
+    api.getMusicChart('br', 5).then((response) => {
+      setTrendingSearches((response.data.tracks || []).map((track) => track.title));
+    }).catch((error) => {
+      console.error('Failed to load search trends:', error);
+    });
   }, []);
 
   // Debounced search suggestions
@@ -84,10 +96,44 @@ export function SearchInput({
 
     setIsLoading(true);
     try {
-      const res = await api.searchSuggest(query, 6);
-      const list = res.data?.suggestions ?? res.data ?? [];
-      setSuggestions(Array.isArray(list) ? list : []);
-    } catch {
+      const [localResponse, deezerResponse] = await Promise.all([
+        api.searchSuggest(query, 5),
+        api.searchDeezer(query, 5),
+      ]);
+      const local = localResponse.data;
+      const external = deezerResponse.data;
+      const results: SearchSuggestion[] = [
+        ...(external.tracks || []).map((track: any) => ({
+          type: 'track' as const,
+          id: String(track.id),
+          title: track.title,
+          subtitle: track.artist,
+          imageUrl: track.coverUrl,
+          query: track.title,
+        })),
+        ...(local.tracks || []).map((track: any) => ({
+          type: 'track' as const,
+          id: track.id,
+          title: track.title,
+          subtitle: track.artist,
+          query: track.title,
+        })),
+        ...(local.artists || []).map((artist: any) => ({
+          type: 'artist' as const,
+          id: artist.name,
+          title: artist.name,
+          query: artist.name,
+        })),
+        ...(local.playlists || []).map((playlist: any) => ({
+          type: 'playlist' as const,
+          id: playlist.id,
+          title: playlist.name,
+          query: playlist.name,
+        })),
+      ];
+      setSuggestions(results.slice(0, 6));
+    } catch (error) {
+      console.error('Failed to load search suggestions:', error);
       setSuggestions([]);
     } finally {
       setIsLoading(false);
@@ -98,22 +144,26 @@ export function SearchInput({
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
     setValue(newValue);
-    onChange?.(newValue);
     fetchSuggestions(newValue);
     setSelectedIndex(-1);
   }, [setValue, onChange, fetchSuggestions]);
 
+  const submitSearch = useCallback((searchQuery: string) => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) return;
+
+    addRecentSearch(trimmed);
+    if (onSubmit) onSubmit(trimmed);
+    else navigate(`/search/${encodeURIComponent(trimmed)}`);
+    setShowSuggestions(false);
+    inputRef.current?.blur();
+  }, [addRecentSearch, navigate, onSubmit]);
+
   // Handle form submit
   const handleSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();
-    if (value.trim()) {
-      onSubmit?.(value.trim());
-      // Add to recent searches
-      // TODO: Implement via searchStore
-      setShowSuggestions(false);
-      inputRef.current?.blur();
-    }
-  }, [value, onSubmit]);
+    submitSearch(value);
+  }, [submitSearch, value]);
 
   // Keyboard navigation
   useKeyboardShortcuts();
@@ -137,16 +187,9 @@ export function SearchInput({
           e.preventDefault();
           if (selectedIndex >= 0 && suggestions[selectedIndex]) {
             const suggestion = suggestions[selectedIndex];
-            if (suggestion.query) {
-              onSubmit?.(suggestion.query);
-            } else {
-              // Navigate to entity
-              window.location.href = `/${suggestion.type}/${suggestion.id}`;
-            }
-            setShowSuggestions(false);
-            inputRef.current?.blur();
+            submitSearch(suggestion.query || suggestion.title);
           } else if (value.trim()) {
-            handleSubmit(e as any);
+            submitSearch(value);
           }
           break;
         case 'Escape':
@@ -160,7 +203,7 @@ export function SearchInput({
       document.addEventListener('keydown', handleKeyDown);
     }
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [showSuggestions, suggestions, selectedIndex, value, onSubmit, handleSubmit]);
+  }, [showSuggestions, suggestions, selectedIndex, value, submitSearch]);
 
   // Click outside to close
   useEffect(() => {
@@ -196,31 +239,22 @@ export function SearchInput({
 
   const handleClear = () => {
     setValue('');
-    onChange?.('');
     inputRef.current?.focus();
     setSelectedIndex(-1);
   };
 
   const handleSuggestionClick = (suggestion: SearchSuggestion) => {
-    if (suggestion.query) {
-      onSubmit?.(suggestion.query);
-    } else {
-      window.location.href = `/${suggestion.type}/${suggestion.id}`;
-    }
-    setShowSuggestions(false);
-    inputRef.current?.blur();
+    submitSearch(suggestion.query || suggestion.title);
   };
 
   const handleRecentClick = (query: string) => {
     setValue(query);
-    onChange?.(query);
-    onSubmit?.(query);
-    setShowSuggestions(false);
+    submitSearch(query);
   };
 
   const handleRemoveRecent = (e: React.MouseEvent, query: string) => {
     e.stopPropagation();
-    // TODO: Implement via searchStore
+    removeRecentSearch(query);
   };
 
   // Render suggestions dropdown

@@ -63,7 +63,7 @@ class ApiClient {
     return this.client.post('/auth/register', data);
   }
 
-  async login(data: { email: string; password: string }) {
+  async login(data: { email: string; password: string; rememberMe?: boolean }) {
     return this.client.post('/auth/login', data);
   }
 

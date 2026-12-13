@@ -56,8 +56,8 @@ export function LoginPage() {
   };
 
   const handleOAuthLogin = (provider: 'spotify' | 'apple' | 'google') => {
-    // TODO: Implement OAuth flow
-    console.log(`${provider} login clicked`);
+    const providerNames = { spotify: 'Spotify', apple: 'Apple', google: 'Google' };
+    setError(`O login com ${providerNames[provider]} ainda não está configurado. Use seu e-mail e senha.`);
   };
 
   return (

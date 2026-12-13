@@ -8,7 +8,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, X, ChevronRight, Music, User, ListMusic, Mic, Filter, Loader2, Disc } from 'lucide-react';
+import { Search, X, ChevronRight, Music, User, ListMusic, Mic, Loader2, Disc } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/ui/tabs';
@@ -28,8 +28,10 @@ import { PlaylistSkeleton } from '@/components/playlist/PlaylistSkeleton';
 import { EmptyState } from '@/common/EmptyState';
 import { useSearchStore } from '@/state/searchStore';
 import { useLibraryStore } from '@/state/libraryStore';
+import { usePlayerStore } from '@/state/playerStore';
+import { api } from '@/lib/api';
 
-type SearchTab = 'all' | 'tracks' | 'artists' | 'albums' | 'playlists' | 'shows' | 'episodes';
+type SearchTab = 'all' | 'tracks' | 'artists' | 'albums' | 'playlists' | 'shows';
 
 const TABS: { id: SearchTab; label: string; icon: React.ReactNode; count?: number }[] = [
   { id: 'all', label: 'Todos', icon: <Search className="w-4 h-4" /> },
@@ -43,11 +45,16 @@ const TABS: { id: SearchTab; label: string; icon: React.ReactNode; count?: numbe
 export function SearchResultsPage() {
   const { query } = useParams<{ query: string }>();
   const navigate = useNavigate();
+  const decodedQuery = query ? decodeURIComponent(query) : '';
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState<SearchTab>('all');
+  const requestedTab = searchParams.get('type') as SearchTab | null;
+  const [activeTab, setActiveTab] = useState<SearchTab>(
+    requestedTab && TABS.some((tab) => tab.id === requestedTab) ? requestedTab : 'all'
+  );
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [filters, setFilters] = useState<Record<string, any>>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
 
   // Search results state
   const [tracks, setTracks] = useState<any[]>([]);
@@ -56,14 +63,16 @@ export function SearchResultsPage() {
   const [playlists, setPlaylists] = useState<any[]>([]);
   const [shows, setShows] = useState<any[]>([]);
 
-  // Pagination
-  const [tracksPage, setTracksPage] = useState(1);
-  const [artistsPage, setArtistsPage] = useState(1);
-  const [albumsPage, setAlbumsPage] = useState(1);
-  const [playlistsPage, setPlaylistsPage] = useState(1);
+  const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState(decodedQuery);
 
   const { addRecentSearch } = useSearchStore();
   const { viewMode: libraryViewMode, setViewMode: setLibraryViewMode } = useLibraryStore();
+  const { play } = usePlayerStore();
+
+  useEffect(() => {
+    setSearchInput(decodedQuery);
+  }, [decodedQuery]);
 
   // Sync view mode with library store
   useEffect(() => {
@@ -75,103 +84,72 @@ export function SearchResultsPage() {
     setLibraryViewMode(mode);
   };
 
-  // Perform search when query or tab changes
-  const performSearch = useCallback(async (searchQuery: string, tab: SearchTab) => {
+  const performSearch = useCallback(async (searchQuery: string, requestedPage = 1, append = false) => {
     if (!searchQuery.trim()) return;
 
     setIsLoading(true);
+    setSearchError(null);
+    if (!append) {
+      setTracks([]);
+      setArtists([]);
+      setAlbums([]);
+      setPlaylists([]);
+    }
+
     try {
-      // In production, use the actual search hooks
-      // For now, simulate with mock data
-      await new Promise(resolve => setTimeout(resolve, 500));
+      const response = await api.search({
+        q: searchQuery.trim(),
+        source: requestedPage === 1 ? 'all' : 'local',
+        page: requestedPage,
+        limit: 20,
+      });
+      const results = response.data;
+      const local = results.local || {};
+      const deezer = results.deezer || {};
+      const nextTracks = [
+        ...(local.tracks || []),
+        ...(requestedPage === 1 ? deezer.tracks || [] : []),
+      ];
 
-      const mockTracks = Array.from({ length: 20 }, (_, i) => ({
-        id: `track-${i}`,
-        title: `${searchQuery} - Track ${i + 1}`,
-        artist: { id: `artist-${i}`, displayName: `Artist ${i + 1}`, username: `artist${i + 1}` },
-        album: { id: `album-${i}`, title: `Album ${i + 1}` },
-        coverUrl: `https://picsum.photos/seed/track-${i}/300/300`,
-        duration: 180 + i * 10,
-        explicit: i % 3 === 0,
-        source: ['DEEZER', 'JAMENDO', 'FREETOUSE', 'LOCAL'][i % 4],
-        _count: { plays: Math.floor(Math.random() * 100000), likes: Math.floor(Math.random() * 5000) },
-      }));
-
-      const mockArtists = Array.from({ length: 15 }, (_, i) => ({
-        id: `artist-${i}`,
-        displayName: `${searchQuery} Artist ${i + 1}`,
-        username: `artist${i + 1}`,
-        avatarUrl: `https://picsum.photos/seed/artist-${i}/300/300`,
-        verified: i % 5 === 0,
-        _count: { followers: Math.floor(Math.random() * 100000), tracks: Math.floor(Math.random() * 50) },
-      }));
-
-      const mockAlbums = Array.from({ length: 15 }, (_, i) => ({
-        id: `album-${i}`,
-        title: `${searchQuery} Album ${i + 1}`,
-        artist: { id: `artist-${i}`, displayName: `Artist ${i + 1}`, username: `artist${i + 1}` },
-        coverUrl: `https://picsum.photos/seed/album-${i}/300/300`,
-        releaseDate: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toISOString(),
-        _count: { tracks: 10 + i, likes: Math.floor(Math.random() * 5000) },
-        source: ['DEEZER', 'JAMENDO', 'FREETOUSE'][i % 3],
-      }));
-
-      const mockPlaylists = Array.from({ length: 15 }, (_, i) => ({
-        id: `playlist-${i}`,
-        name: `${searchQuery} Playlist ${i + 1}`,
-        description: `Description for playlist ${i + 1}`,
-        user: { id: `user-${i}`, displayName: `User ${i + 1}`, username: `user${i + 1}` },
-        coverUrl: `https://picsum.photos/seed/playlist-${i}/300/300`,
-        visibility: 'PUBLIC',
-        _count: { tracks: 20 + i, followers: Math.floor(Math.random() * 1000) },
-        tracks: Array.from({ length: 4 }, (_, j) => ({
-          track: {
-            id: `track-${i * 4 + j}`,
-            title: `Track ${i * 4 + j}`,
-            coverUrl: `https://picsum.photos/seed/track-${i * 4 + j}/300/300`,
-          },
-        })),
-      }));
-
-      if (tab === 'all' || tab === 'tracks') setTracks(mockTracks);
-      if (tab === 'all' || tab === 'artists') setArtists(mockArtists);
-      if (tab === 'all' || tab === 'albums') setAlbums(mockAlbums);
-      if (tab === 'all' || tab === 'playlists') setPlaylists(mockPlaylists);
-      if (tab === 'all' || tab === 'shows') setShows([]);
-
+      setTracks((previous) => append
+        ? Array.from(new Map([...previous, ...nextTracks].map((track) => [String(track.id), track])).values())
+        : nextTracks
+      );
+      if (!append) {
+        setArtists(deezer.artists || []);
+        setAlbums(deezer.albums || []);
+        setPlaylists(local.playlists || []);
+        setShows([]);
+      }
+      setHasMore(requestedPage < (results.pagination?.totalPages || 0));
     } catch (error) {
       console.error('Search failed:', error);
+      setSearchError('Não foi possível carregar os resultados. Tente novamente.');
     } finally {
       setIsLoading(false);
     }
   }, []);
 
-  // Initial search
   useEffect(() => {
     if (query) {
-      const decodedQuery = decodeURIComponent(query);
-      addRecentSearch(decodedQuery);
-      performSearch(decodedQuery, activeTab);
+      const searchQuery = decodeURIComponent(query);
+      addRecentSearch(searchQuery);
+      setPage(1);
+      performSearch(searchQuery);
     }
-  }, [query, activeTab, performSearch, addRecentSearch]);
+  }, [query, performSearch, addRecentSearch]);
 
-  // Handle tab change
-  const handleTabChange = (tab: SearchTab) => {
+  const handleTabChange = (value: string) => {
+    if (!TABS.some((tab) => tab.id === value)) return;
+    const tab = value as SearchTab;
     setActiveTab(tab);
-    setTracksPage(1);
-    setArtistsPage(1);
-    setAlbumsPage(1);
-    setPlaylistsPage(1);
-    if (query) {
-      performSearch(decodeURIComponent(query), tab);
-    }
+    setSearchParams(tab === 'all' ? {} : { type: tab }, { replace: true });
   };
 
-  // Load more for infinite scroll
-  const handleLoadMore = (tab: SearchTab) => {
-    if (query) {
-      performSearch(decodeURIComponent(query), tab);
-    }
+  const handleLoadMore = () => {
+    const nextPage = page + 1;
+    setPage(nextPage);
+    performSearch(decodeURIComponent(query || ''), nextPage, true);
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -187,13 +165,23 @@ export function SearchResultsPage() {
     navigate('/search');
   };
 
-  const decodedQuery = query ? decodeURIComponent(query) : '';
+  const handlePlay = (track: any) => {
+    const artist = typeof track.artist === 'string'
+      ? track.artist
+      : track.artist?.name || track.artist?.displayName || 'Artista desconhecido';
+    void play({
+      ...track,
+      artist,
+      audioUrl: track.audioUrl || track.previewUrl || '',
+      durationSeconds: track.durationSeconds ?? track.duration ?? 0,
+    });
+  };
 
   return (
     <div className="flex-1 overflow-hidden bg-background flex flex-col">
       {/* Top Bar - Search Input */}
       <div className="border-b border-border-primary bg-background/95 backdrop-blur-sm sticky top-0 z-40">
-        <form onSubmit={handleSearchSubmit} className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
+        <form id="search-form" onSubmit={handleSearchSubmit} className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
@@ -210,7 +198,8 @@ export function SearchResultsPage() {
               name="q"
               type="text"
               placeholder="Buscar músicas, artistas, álbuns..."
-              value={decodedQuery}
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
               className="pl-11 pr-11 py-2.5 bg-background-tertiary/50 border-border-primary focus:border-primary"
               autoFocus
             />
@@ -302,10 +291,6 @@ export function SearchResultsPage() {
           </div>
 
           {/* Filters */}
-          <Button variant="outline" size="sm" className="gap-1 hidden md:flex">
-            <Filter className="w-4 h-4" />
-            Filtros
-          </Button>
         </div>
       </div>
 
@@ -314,8 +299,17 @@ export function SearchResultsPage() {
         <ScrollArea className="h-full">
           <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
             <div className="space-y-6">
+              {searchError && (
+                <EmptyState
+                  icon={Search}
+                  title="Erro ao buscar"
+                  description={searchError}
+                  action={<Button onClick={() => performSearch(decodedQuery)}>Tentar novamente</Button>}
+                />
+              )}
+
               {/* All Tab */}
-              <div>
+              {activeTab === 'all' && !searchError && <div>
                 <div className="space-y-8">
                   {tracks.length > 0 && (
                     <section>
@@ -331,13 +325,13 @@ export function SearchResultsPage() {
                       {viewMode === 'grid' ? (
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                           {tracks.slice(0, 12).map((track) => (
-                            <TrackCard key={track.id} track={track} />
+                            <TrackCard key={track.id} track={track} onPlay={() => handlePlay(track)} />
                           ))}
                         </div>
                       ) : (
                         <div className="space-y-1">
                           {tracks.slice(0, 10).map((track, index) => (
-                            <TrackRow key={track.id} track={track} number={index + 1} />
+                            <TrackRow key={track.id} track={track} number={index + 1} onPlay={() => handlePlay(track)} />
                           ))}
                         </div>
                       )}
@@ -426,10 +420,10 @@ export function SearchResultsPage() {
                     />
                   )}
                 </div>
-              </div>
+              </div>}
 
               {/* Tracks Tab */}
-              <div>
+              {activeTab === 'tracks' && !searchError && <div>
                 {isLoading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                     {Array.from({ length: 12 }).map((_, i) => (
@@ -441,20 +435,27 @@ export function SearchResultsPage() {
                     {viewMode === 'grid' ? (
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                         {tracks.map((track) => (
-                          <TrackCard key={track.id} track={track} />
+                          <TrackCard key={track.id} track={track} onPlay={() => handlePlay(track)} />
                         ))}
                       </div>
                     ) : (
                       <div className="space-y-1">
                         {tracks.map((track, index) => (
-                          <TrackRow key={track.id} track={track} number={index + 1} />
+                          <TrackRow key={track.id} track={track} number={index + 1} onPlay={() => handlePlay(track)} />
                         ))}
                       </div>
                     )}
-                    <Button variant="outline" className="w-full mt-4" onClick={() => handleLoadMore('tracks')}>
-                      <Loader2 className="w-4 h-4 mr-2" />
-                      Carregar mais
-                    </Button>
+                    {hasMore && (
+                      <Button
+                        variant="outline"
+                        className="w-full mt-4"
+                        onClick={handleLoadMore}
+                        disabled={isLoading}
+                      >
+                        <Loader2 className="w-4 h-4 mr-2" />
+                        {isLoading ? 'Carregando...' : 'Carregar mais'}
+                      </Button>
+                    )}
                   </>
                 ) : (
                   <EmptyState
@@ -463,10 +464,10 @@ export function SearchResultsPage() {
                     description={`Nenhuma música corresponde a "${decodedQuery}"`}
                   />
                 )}
-              </div>
+              </div>}
 
               {/* Artists Tab */}
-              <div>
+              {activeTab === 'artists' && !searchError && <div>
                 {isLoading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                     {Array.from({ length: 12 }).map((_, i) => (
@@ -480,10 +481,6 @@ export function SearchResultsPage() {
                         <ArtistCard key={artist.id} artist={artist} />
                       ))}
                     </div>
-                    <Button variant="outline" className="w-full mt-4" onClick={() => handleLoadMore('artists')}>
-                      <Loader2 className="w-4 h-4 mr-2" />
-                      Carregar mais
-                    </Button>
                   </>
                 ) : (
                   <EmptyState
@@ -492,10 +489,10 @@ export function SearchResultsPage() {
                     description={`Nenhum artista corresponde a "${decodedQuery}"`}
                   />
                 )}
-              </div>
+              </div>}
 
               {/* Albums Tab */}
-              <div>
+              {activeTab === 'albums' && !searchError && <div>
                 {isLoading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                     {Array.from({ length: 12 }).map((_, i) => (
@@ -517,10 +514,6 @@ export function SearchResultsPage() {
                         ))}
                       </div>
                     )}
-                    <Button variant="outline" className="w-full mt-4" onClick={() => handleLoadMore('albums')}>
-                      <Loader2 className="w-4 h-4 mr-2" />
-                      Carregar mais
-                    </Button>
                   </>
                 ) : (
                   <EmptyState
@@ -529,10 +522,10 @@ export function SearchResultsPage() {
                     description={`Nenhum álbum corresponde a "${decodedQuery}"`}
                   />
                 )}
-              </div>
+              </div>}
 
               {/* Playlists Tab */}
-              <div>
+              {activeTab === 'playlists' && !searchError && <div>
                 {isLoading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                     {Array.from({ length: 12 }).map((_, i) => (
@@ -554,10 +547,6 @@ export function SearchResultsPage() {
                         ))}
                       </div>
                     )}
-                    <Button variant="outline" className="w-full mt-4" onClick={() => handleLoadMore('playlists')}>
-                      <Loader2 className="w-4 h-4 mr-2" />
-                      Carregar mais
-                    </Button>
                   </>
                 ) : (
                   <EmptyState
@@ -566,16 +555,16 @@ export function SearchResultsPage() {
                     description={`Nenhuma playlist corresponde a "${decodedQuery}"`}
                   />
                 )}
-              </div>
+              </div>}
 
               {/* Shows Tab */}
-              <div>
+              {activeTab === 'shows' && !searchError && <div>
                 <EmptyState
                   icon={Mic}
                   title="Nenhum podcast encontrado"
-                  description={`Nenhum podcast corresponde a "${decodedQuery}"`}
+                  description="A busca de podcasts ainda não está conectada a um provedor."
                 />
-              </div>
+              </div>}
             </div>
           </div>
         </ScrollArea>

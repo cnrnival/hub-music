@@ -15,6 +15,7 @@ import { ScrollArea } from '@/ui/scroll-area';
 import { Avatar } from '@/ui/avatar';
 import { Badge } from '@/ui/badge';
 import { useSearchStore, type RecentSearch } from '@/state/searchStore';
+import { api } from '@/lib/api';
 
 interface SearchSuggestion {
   type: 'track' | 'artist' | 'album' | 'playlist' | 'show' | 'query';
@@ -39,11 +40,29 @@ export function SearchPage() {
   const { recentSearches: storeRecentSearches, addRecentSearch, clearRecentSearches } = useSearchStore();
 
 
-  // Load recent searches and trending on mount
+  // Load recent searches and Brazilian chart trends on mount.
   useEffect(() => {
     // O store persistido pode ter itens no formato antigo (string).
     setRecentSearches(storeRecentSearches.map((s: RecentSearch | string) => (typeof s === 'string' ? s : s.query)));
   }, [storeRecentSearches]);
+
+  useEffect(() => {
+    let active = true;
+    api.getMusicChart('br', 10).then((response) => {
+      if (!active) return;
+      setTrending((response.data.tracks || []).map((track) => ({
+        id: track.id,
+        type: 'track',
+        title: track.title,
+        subtitle: track.artist,
+        imageUrl: track.coverUrl,
+      })));
+    }).catch((error) => {
+      console.error('Failed to load search trends:', error);
+    });
+
+    return () => { active = false; };
+  }, []);
 
   // Debounced search suggestions
   useEffect(() => {
@@ -56,21 +75,48 @@ export function SearchPage() {
     const timer = setTimeout(async () => {
       setIsLoadingSuggestions(true);
       try {
-        // In production, use the actual search suggestions API
-        // For now, simulate with mock data
-        await new Promise(resolve => setTimeout(resolve, 300));
-
-        const mockSuggestions: SearchSuggestion[] = [
-          { type: 'query', id: `q-1`, title: query, query: query, subtitle: 'Pesquisar por "' + query + '"' },
-          { type: 'track', id: `t-1`, title: `${query} - Música 1`, subtitle: 'Artista 1', imageUrl: 'https://picsum.photos/seed/track1/100/100' },
-          { type: 'track', id: `t-2`, title: `${query} - Música 2`, subtitle: 'Artista 2', imageUrl: 'https://picsum.photos/seed/track2/100/100' },
-          { type: 'artist', id: `a-1`, title: `Artista ${query}`, subtitle: '10.000 ouvintes', imageUrl: 'https://picsum.photos/seed/artist1/100/100' },
-          { type: 'album', id: `al-1`, title: `Álbum ${query}`, subtitle: 'Artista 1 • 2024', imageUrl: 'https://picsum.photos/seed/album1/100/100' },
-          { type: 'playlist', id: `pl-1`, title: `Playlist ${query}`, subtitle: 'Por Usuário 1 • 50 faixas', imageUrl: 'https://picsum.photos/seed/playlist1/100/100' },
+        const [localResponse, deezerResponse] = await Promise.all([
+          api.searchSuggest(query, 5),
+          api.searchDeezer(query, 5),
+        ]);
+        const local = localResponse.data;
+        const deezer = deezerResponse.data;
+        const localSuggestions: SearchSuggestion[] = [
+          ...(local.tracks || []).map((track: any) => ({
+            type: 'track' as const,
+            id: track.id,
+            title: track.title,
+            subtitle: track.artist,
+          })),
+          ...(local.artists || []).map((artist: any) => ({
+            type: 'artist' as const,
+            id: artist.name,
+            title: artist.name,
+          })),
+          ...(local.playlists || []).map((playlist: any) => ({
+            type: 'playlist' as const,
+            id: playlist.id,
+            title: playlist.name,
+          })),
         ];
-        setSuggestions(mockSuggestions);
+        const externalSuggestions: SearchSuggestion[] = (deezer.tracks || []).map((track: any) => ({
+          type: 'track',
+          id: String(track.id),
+          title: track.title,
+          subtitle: track.artist,
+          imageUrl: track.coverUrl,
+        }));
+        const uniqueSuggestions = new Map<string, SearchSuggestion>();
+        [...externalSuggestions, ...localSuggestions].forEach((suggestion) => {
+          uniqueSuggestions.set(`${suggestion.type}:${suggestion.title.toLowerCase()}`, suggestion);
+        });
+        setSuggestions([
+          { type: 'query', id: `query:${query}`, title: query, query, subtitle: `Pesquisar por "${query}"` },
+          ...Array.from(uniqueSuggestions.values()).slice(0, 5),
+        ]);
         setShowSuggestions(true);
-      } catch {
+      } catch (error) {
+        console.error('Failed to load search suggestions:', error);
         setSuggestions([]);
       } finally {
         setIsLoadingSuggestions(false);
@@ -119,22 +165,7 @@ export function SearchPage() {
   };
 
   const handleSuggestionClick = (suggestion: SearchSuggestion) => {
-    if (suggestion.type === 'query' && suggestion.query) {
-      handleSearch(suggestion.query);
-    } else {
-      // Navigate to entity page
-      const entityMap: Record<string, string> = {
-        track: 'track',
-        artist: 'artist',
-        album: 'album',
-        playlist: 'playlist',
-      };
-      const route = entityMap[suggestion.type];
-      if (route) {
-        addRecentSearch(suggestion.title);
-        navigate(`/${route}/${suggestion.id}`);
-      }
-    }
+    handleSearch(suggestion.query || suggestion.title);
   };
 
   const handleRecentClick = (recent: string) => {
@@ -203,14 +234,14 @@ export function SearchPage() {
             </div>
 
             {/* Suggestions Dropdown */}
-            {showSuggestions && suggestions.length > 0 && (
+            {showSuggestions && (isLoadingSuggestions || suggestions.length > 0) && (
               <div className="absolute top-full left-0 right-0 mt-2 bg-background-secondary border border-border-primary rounded-xl shadow-xl overflow-hidden z-50 animate-fade-in">
                 {isLoadingSuggestions && (
                   <div className="p-4 flex items-center justify-center">
                     <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                   </div>
                 )}
-                {!isLoadingSuggestions && (
+                {!isLoadingSuggestions && suggestions.length > 0 && (
                   <div className="max-h-96 overflow-y-auto">
                     {suggestions.map((suggestion, index) => (
                       <button

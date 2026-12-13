@@ -39,14 +39,19 @@ export function RegisterPage() {
   const isEmailValid = email.includes('@') && email.includes('.');
   const isUsernameValid = /^[a-zA-Z0-9_]{3,30}$/.test(username);
   const isDisplayNameValid = displayName.trim().length >= 2;
-  const isPasswordValid = password.length >= 8;
+  const isPasswordValid =
+    password.length >= 12 &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password) &&
+    /[0-9]/.test(password) &&
+    /[^A-Za-z0-9]/.test(password);
   const passwordsMatch = password === confirmPassword;
   const isFormValid = isEmailValid && isUsernameValid && isDisplayNameValid && isPasswordValid && passwordsMatch && agreeTerms;
 
   // Password strength
   const getPasswordStrength = () => {
     let strength = 0;
-    if (password.length >= 8) strength++;
+    if (password.length >= 12) strength++;
     if (/[A-Z]/.test(password)) strength++;
     if (/[a-z]/.test(password)) strength++;
     if (/[0-9]/.test(password)) strength++;
@@ -66,7 +71,7 @@ export function RegisterPage() {
       if (!isDisplayNameValid) setError('Nome de exibição deve ter pelo menos 2 caracteres');
       else if (!isUsernameValid) setError('Nome de usuário deve ter 3-30 caracteres (letras, números, underscore)');
       else if (!isEmailValid) setError('Email inválido');
-      else if (!isPasswordValid) setError('Senha deve ter pelo menos 8 caracteres');
+      else if (!isPasswordValid) setError('A senha deve ter pelo menos 12 caracteres e incluir maiúscula, minúscula, número e símbolo');
       else if (!passwordsMatch) setError('As senhas não coincidem');
       else if (!agreeTerms) setError('Você deve aceitar os termos de serviço');
       return;
@@ -89,14 +94,8 @@ export function RegisterPage() {
   };
 
   const handleOAuthRegister = (provider: 'spotify' | 'apple' | 'google') => {
-    // TODO: Implement OAuth flow
-    console.log(`${provider} register clicked`);
-  };
-
-  const checkUsernameAvailability = async (value: string) => {
-    if (value.length < 3) return;
-    // TODO: Call API to check availability
-    console.log('Checking username:', value);
+    const providerNames = { spotify: 'Spotify', apple: 'Apple', google: 'Google' };
+    setError(`O cadastro com ${providerNames[provider]} ainda não está configurado. Use o formulário de e-mail.`);
   };
 
   return (

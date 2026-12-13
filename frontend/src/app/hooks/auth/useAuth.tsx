@@ -30,7 +30,7 @@ interface User {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
   register: (data: { username: string; email: string; password: string; displayName?: string }) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const fetchUser = useCallback(async () => {
     try {
       const response = await api.me();
-      setUser(response.data.user);
+      setUser(response.data.user ?? null);
     } catch {
       setUser(null);
     } finally {
@@ -59,8 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     fetchUser();
   }, [fetchUser]);
 
-  const login = async (email: string, password: string) => {
-    await api.login({ email, password });
+  const login = async (email: string, password: string, rememberMe = false) => {
+    await api.login({ email, password, rememberMe });
     await fetchUser();
   };
 

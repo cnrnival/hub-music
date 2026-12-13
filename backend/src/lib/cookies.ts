@@ -25,8 +25,10 @@ export function accessCookieOptions(): CookieSerializeOptions {
   return { ...baseOptions(), maxAge: 15 * 60 };
 }
 
-export function refreshCookieOptions(): CookieSerializeOptions {
-  return { ...baseOptions(), maxAge: 7 * 24 * 60 * 60 };
+export function refreshCookieOptions(rememberMe = true): CookieSerializeOptions {
+  return rememberMe
+    ? { ...baseOptions(), maxAge: 7 * 24 * 60 * 60 }
+    : baseOptions();
 }
 
 export function clearCookieOptions(): CookieSerializeOptions {
