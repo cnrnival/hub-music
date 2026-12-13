@@ -11,7 +11,6 @@ import { useMemo } from 'react';
 import { toApiSortBy } from '@/lib/utils';
 import { api } from '@/lib/api';
 import { useLibraryStore } from '@/state/libraryStore';
-import { useAuth } from '@/hooks/auth/useAuth';
 import { usePlayer } from '@/hooks/player/usePlayer';
 import { PlaylistCard } from '@/components/playlist/PlaylistCard';
 import { PlaylistRow } from '@/components/playlist/PlaylistRow';
@@ -19,22 +18,19 @@ import { PlaylistSkeleton } from '@/components/playlist/PlaylistSkeleton';
 import { EmptyState } from '@/common/EmptyState';
 import { Plus, ListMusic } from 'lucide-react';
 import { Button } from '@/ui/button';
-import { LibraryLoginPrompt } from '../LibraryLoginPrompt';
 
 export function PlaylistsTab() {
-  const { user } = useAuth();
   const { play } = usePlayer();
   const { viewMode, filters, sortBy, sortOrder } = useLibraryStore();
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError } = useInfiniteQuery({
-    queryKey: ['library', 'playlists', user?.id, filters, sortBy, sortOrder],
+    queryKey: ['library', 'playlists', filters, sortBy, sortOrder],
     queryFn: async ({ pageParam = 1 }) => {
       const params: any = {
         page: pageParam,
         limit: 50,
         sortBy: toApiSortBy(sortBy),
         sortOrder,
-        userId: user?.id,
       };
       if (filters.search) params.q = filters.search;
 
@@ -47,7 +43,6 @@ export function PlaylistsTab() {
       }
       return undefined;
     },
-    enabled: !!user,
     initialPageParam: 1,
   });
 
@@ -58,10 +53,6 @@ export function PlaylistsTab() {
       fetchNextPage();
     }
   };
-
-  if (!user) {
-    return <LibraryLoginPrompt />;
-  }
 
   if (isLoading) {
     return (

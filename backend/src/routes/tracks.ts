@@ -200,7 +200,7 @@ export async function tracksRoutes(fastify: FastifyInstance) {
     return { peaks: track.waveformData };
   });
 
-  // Stream audio (with Range header support)
+  // Stream audio — público (sem login exigido), redireciona para a URL de áudio pública
   fastify.get('/:id/stream', {
     schema: {
       params: {
@@ -211,7 +211,6 @@ export async function tracksRoutes(fastify: FastifyInstance) {
     }
   }, async (request: FastifyRequest, reply: FastifyReply) => {
     const { id } = request.params as { id: string };
-    const userId = (request as any).user?.id;
 
     const track = await prisma.track.findUnique({
       where: { id },
@@ -222,12 +221,14 @@ export async function tracksRoutes(fastify: FastifyInstance) {
       throw new NotFoundError('Faixa não encontrada');
     }
 
-    if (track.visibility === 'PRIVATE' && track.userId !== userId) {
+    // Apenas faixas públicas podem ser streamadas sem login
+    if (track.visibility === 'PRIVATE') {
       throw new NotFoundError('Faixa não encontrada');
     }
 
-    // Streaming de áudio local não suportado — apenas APIs públicas
-    reply.status(501).send({ error: 'Streaming de áudio local não suportado.' });
+    // Redireciona para a URL de áudio pública (Deezer, SoundHelix, etc.)
+    // Não há storage local — o áudio vem de APIs públicas direto
+    return reply.redirect(302, track.audioUrl);
   });
 
   // Create track (upload)

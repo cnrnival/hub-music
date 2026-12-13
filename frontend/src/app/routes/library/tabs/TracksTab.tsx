@@ -11,7 +11,6 @@ import { useMemo } from 'react';
 import { toApiSortBy } from '@/lib/utils';
 import { api } from '@/lib/api';
 import { useLibraryStore } from '@/state/libraryStore';
-import { useAuth } from '@/hooks/auth/useAuth';
 import { usePlayer } from '@/hooks/player/usePlayer';
 import { TrackCard } from '@/components/track/TrackCard';
 import { TrackRow } from '@/components/track/TrackRow';
@@ -19,22 +18,19 @@ import { TrackSkeleton } from '@/components/track/TrackSkeleton';
 import { EmptyState } from '@/common/EmptyState';
 import { Plus, Music } from 'lucide-react';
 import { Button } from '@/ui/button';
-import { LibraryLoginPrompt } from '../LibraryLoginPrompt';
 
 export function TracksTab() {
-  const { user } = useAuth();
   const { play } = usePlayer();
   const { viewMode, filters, sortBy, sortOrder } = useLibraryStore();
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError } = useInfiniteQuery({
-    queryKey: ['library', 'tracks', user?.id, filters, sortBy, sortOrder],
+    queryKey: ['library', 'tracks', filters, sortBy, sortOrder],
     queryFn: async ({ pageParam = 1 }) => {
       const params: any = {
         page: pageParam,
         limit: 50,
         sortBy: toApiSortBy(sortBy),
         sortOrder,
-        userId: user?.id,
       };
       if (filters.genre) params.genreId = filters.genre;
       if (filters.source && filters.source !== 'all') params.source = filters.source.toUpperCase();
@@ -49,7 +45,6 @@ export function TracksTab() {
       }
       return undefined;
     },
-    enabled: !!user,
     initialPageParam: 1,
   });
 
@@ -60,10 +55,6 @@ export function TracksTab() {
       fetchNextPage();
     }
   };
-
-  if (!user) {
-    return <LibraryLoginPrompt />;
-  }
 
   if (isLoading) {
     return (

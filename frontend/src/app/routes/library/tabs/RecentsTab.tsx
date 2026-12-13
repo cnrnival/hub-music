@@ -11,7 +11,6 @@ import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { api } from '@/lib/api';
 import { useLibraryStore } from '@/state/libraryStore';
-import { useAuth } from '@/hooks/auth/useAuth';
 import { usePlayer } from '@/hooks/player/usePlayer';
 import { TrackCard } from '@/components/track/TrackCard';
 import { TrackRow } from '@/components/track/TrackRow';
@@ -19,20 +18,17 @@ import { TrackSkeleton } from '@/components/track/TrackSkeleton';
 import { EmptyState } from '@/common/EmptyState';
 import { Clock, Play } from 'lucide-react';
 import { Button } from '@/ui/button';
-import { LibraryLoginPrompt } from '../LibraryLoginPrompt';
 
 export function RecentsTab() {
-  const { user } = useAuth();
   const { play } = usePlayer();
   const { viewMode, filters, sortBy, sortOrder } = useLibraryStore();
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError } = useInfiniteQuery({
-    queryKey: ['library', 'recents', user?.id, filters, sortBy, sortOrder],
+    queryKey: ['library', 'recents', filters, sortBy, sortOrder],
     queryFn: async ({ pageParam = 1 }) => {
       const response = await api.getTracks({
         page: pageParam,
         limit: 50,
-        userId: user?.id,
         sortBy: 'createdAt',
         sortOrder: 'desc',
       });
@@ -44,7 +40,6 @@ export function RecentsTab() {
       }
       return undefined;
     },
-    enabled: !!user,
     initialPageParam: 1,
   });
 
@@ -55,10 +50,6 @@ export function RecentsTab() {
       fetchNextPage();
     }
   };
-
-  if (!user) {
-    return <LibraryLoginPrompt />;
-  }
 
   if (isLoading) {
     return (

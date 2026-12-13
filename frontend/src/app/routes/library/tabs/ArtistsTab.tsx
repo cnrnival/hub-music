@@ -10,23 +10,20 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { api } from '@/lib/api';
 import { useLibraryStore } from '@/state/libraryStore';
-import { useAuth } from '@/hooks/auth/useAuth';
 import { ArtistCard } from '@/components/artist/ArtistCard';
 import { ArtistRow } from '@/components/artist/ArtistRow';
 import { ArtistSkeleton } from '@/components/artist/ArtistSkeleton';
 import { EmptyState } from '@/common/EmptyState';
 import { User, UserPlus } from 'lucide-react';
 import { Button } from '@/ui/button';
-import { LibraryLoginPrompt } from '../LibraryLoginPrompt';
 
 export function ArtistsTab() {
-  const { user } = useAuth();
   const { viewMode, filters, sortBy, sortOrder } = useLibraryStore();
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError } = useInfiniteQuery({
-    queryKey: ['library', 'artists', user?.id, filters, sortBy, sortOrder],
+    queryKey: ['library', 'artists', filters, sortBy, sortOrder],
     queryFn: async ({ pageParam = 1 }) => {
-      const response = await api.axios.get(`/users/${user?.id}/following`, {
+      const response = await api.axios.get(`/users/me/following`, {
         params: { page: pageParam, limit: 50 },
       });
       return response.data;
@@ -37,7 +34,6 @@ export function ArtistsTab() {
       }
       return undefined;
     },
-    enabled: !!user,
     initialPageParam: 1,
   });
 
@@ -48,10 +44,6 @@ export function ArtistsTab() {
       fetchNextPage();
     }
   };
-
-  if (!user) {
-    return <LibraryLoginPrompt />;
-  }
 
   if (isLoading) {
     return (
