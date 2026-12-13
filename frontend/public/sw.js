@@ -1,15 +1,20 @@
 /**
  * Hub Music - Service Worker
- * Offline support and caching strategies
+ * Estratégia: rede primeiro, cache como reserva (network-first)
+ * Limpa caches antigos na ativação para nunca servir versão desatualizada.
  */
 
-const CACHE_NAME = 'hub-music-v2';
-const STATIC_CACHE = 'hub-music-static-v2';
-const DYNAMIC_CACHE = 'hub-music-dynamic-v2';
-const IMAGE_CACHE = 'hub-music-images-v2';
-const AUDIO_CACHE = 'hub-music-audio-v2';
+// Nova versão — incrementar a cada deploy para forçar atualização do SW
+const CACHE_VERSION = 'v3';
+const STATIC_CACHE = `hub-music-static-${CACHE_VERSION}`;
+const DYNAMIC_CACHE = `hub-music-dynamic-${CACHE_VERSION}`;
+const IMAGE_CACHE = `hub-music-images-${CACHE_VERSION}`;
+const AUDIO_CACHE = `hub-music-audio-${CACHE_VERSION}`;
 
-// Assets to cache on install
+// Todos os caches que devem ser apagados na ativação (inclui versões antigas)
+const ALL_CACHE_NAMES = [STATIC_CACHE, DYNAMIC_CACHE, IMAGE_CACHE, AUDIO_CACHE];
+
+// Assets estáticos essenciais (apenas o shell da aplicação)
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -17,140 +22,171 @@ const STATIC_ASSETS = [
   '/favicon.svg',
 ];
 
-// Cache strategies
-const CACHE_STRATEGIES = {
-  // Cache first - for static assets
-  cacheFirst: async (request) => {
-    const cache = await caches.open(STATIC_CACHE);
+// ============================================================
+// Estratégias de cache
+// ============================================================
+
+/**
+ * Rede primeiro, cache como reserva.
+ * Usado para: navegação, API, HTML dinâmico.
+ */
+async function networkFirst(request) {
+  const cache = await caches.open(DYNAMIC_CACHE);
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse.ok) {
+      cache.put(request, networkResponse.clone());
+    }
+    return networkResponse;
+  } catch {
     const cached = await cache.match(request);
     if (cached) return cached;
+    return new Response(
+      JSON.stringify({ error: 'Offline', offline: true }),
+      { status: 503, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+}
 
-    try {
-      const response = await fetch(request);
-      if (response.ok) {
-        cache.put(request, response.clone());
-      }
-      return response;
-    } catch {
-      return new Response('Offline', { status: 503 });
+/**
+ * Cache primeiro para assets estáticos imutáveis (JS/CSS com hash no nome).
+ * Usado para: /assets/*.js, /assets/*.css
+ */
+async function cacheFirst(request) {
+  const cache = await caches.open(STATIC_CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      cache.put(request, response.clone());
     }
-  },
+    return response;
+  } catch {
+    return new Response('Offline', { status: 503 });
+  }
+}
 
-  // Network first - for API requests
-  networkFirst: async (request) => {
-    const cache = await caches.open(DYNAMIC_CACHE);
-    try {
-      const response = await fetch(request);
-      if (response.ok) {
-        cache.put(request, response.clone());
-      }
-      return response;
-    } catch {
-      const cached = await cache.match(request);
-      if (cached) return cached;
-      return new Response(JSON.stringify({ error: 'Offline' }), {
-        status: 503,
-        headers: { 'Content-Type': 'application/json' },
-      });
+/**
+ * Stale-while-revalidate para imagens.
+ * Retorna cache imediatamente se houver, atualiza em segundo plano.
+ */
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(IMAGE_CACHE);
+  const cached = await cache.match(request);
+
+  const fetchPromise = fetch(request).then((response) => {
+    if (response.ok) {
+      cache.put(request, response.clone());
     }
-  },
+    return response;
+  }).catch(() => cached);
 
-  // Stale while revalidate - for images
-  staleWhileRevalidate: async (request) => {
-    const cache = await caches.open(IMAGE_CACHE);
-    const cached = await cache.match(request);
+  return cached || fetchPromise;
+}
 
-    const fetchPromise = fetch(request).then((response) => {
-      if (response.ok) {
-        cache.put(request, response.clone());
-      }
-      return response;
-    }).catch(() => cached);
+/**
+ * Rede apenas para áudio (streams não devem ser servidos de cache antigo).
+ */
+async function networkOnly(request) {
+  try {
+    return await fetch(request);
+  } catch {
+    return new Response('Audio unavailable offline', { status: 503 });
+  }
+}
 
-    return cached || fetchPromise;
-  },
+// ============================================================
+// Install
+// ============================================================
 
-  // Network only - for audio streams
-  networkOnly: async (request) => {
-    try {
-      return await fetch(request);
-    } catch {
-      return new Response('Audio unavailable offline', { status: 503 });
-    }
-  },
-};
-
-// Install event
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
-    })
+    caches.open(STATIC_CACHE).then((cache) => cache.addAll(STATIC_ASSETS))
   );
-  self.skipWaiting();
+  self.skipWaiting(); // Ativa o novo SW imediatamente
 });
 
-// Activate event
+// ============================================================
+// Activate — limpa TODOS os caches antigos
+// ============================================================
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
-        cacheNames
-          .filter((name) => name !== STATIC_CACHE && name !== DYNAMIC_CACHE && name !== IMAGE_CACHE && name !== AUDIO_CACHE)
-          .map((name) => caches.delete(name))
+        cacheNames.map((name) => {
+          // Apaga qualquer cache que não seja um dos caches atuais da versão v3
+          if (!ALL_CACHE_NAMES.includes(name)) {
+            return caches.delete(name);
+          }
+          return null;
+        })
       );
-    })
+    }).then(() => self.clients.claim()) // Assume controle de todas as páginas abertas
   );
-  self.clients.claim();
 });
 
-// Fetch event
+// ============================================================
+// Fetch — rede primeiro, cache como reserva
+// ============================================================
+
 self.addEventListener('fetch', (event) => {
-  // In local development, bypass the cache to avoid stale modules.
-  const host = self.location.hostname;
-  if (host === 'localhost' || host === '127.0.0.1') return;
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET requests
+  // Em desenvolvimento local, ignora o cache para evitar módulos desatualizados
+  const host = self.location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1') return;
+
+  // Somente requisições GET
   if (request.method !== 'GET') return;
 
-  // Skip chrome-extension and other non-http(s) requests
+  // Ignora protocolos não HTTP(S)
   if (!url.protocol.startsWith('http')) return;
 
-  // Determine cache strategy based on request
-  let strategy = CACHE_STRATEGIES.networkFirst;
+  let strategy = networkFirst; // padrão: rede primeiro
 
-  // Static assets (JS, CSS, fonts)
+  // Assets estáticos imutáveis (JS/CSS com hash do Vite)
   if (
     request.destination === 'script' ||
     request.destination === 'style' ||
     request.destination === 'font' ||
     url.pathname.startsWith('/assets/')
   ) {
-    strategy = CACHE_STRATEGIES.cacheFirst;
+    strategy = cacheFirst;
   }
-  // Images
-  else if (request.destination === 'image' || url.pathname.match(/\.(png|jpg|jpeg|webp|svg|gif|ico)$/)) {
-    strategy = CACHE_STRATEGIES.staleWhileRevalidate;
+  // Imagens
+  else if (
+    request.destination === 'image' ||
+    url.pathname.match(/\.(png|jpg|jpeg|webp|svg|gif|ico)$/i)
+  ) {
+    strategy = staleWhileRevalidate;
   }
-  // Audio streams
-  else if (request.destination === 'audio' || url.pathname.match(/\.(mp3|ogg|wav|m4a|aac)$/)) {
-    strategy = CACHE_STRATEGIES.networkOnly;
+  // Áudio / streams
+  else if (
+    request.destination === 'audio' ||
+    url.pathname.match(/\.(mp3|ogg|wav|m4a|aac)$/i)
+  ) {
+    strategy = networkOnly;
   }
-  // API requests
+  // Requisições de API
   else if (url.pathname.startsWith('/api/')) {
-    strategy = CACHE_STRATEGIES.networkFirst;
+    strategy = networkFirst;
   }
-  // Navigation requests
+  // Navegação (HTML)
   else if (request.mode === 'navigate') {
-    strategy = CACHE_STRATEGIES.networkFirst;
+    strategy = networkFirst;
   }
 
   event.respondWith(strategy(request));
 });
 
-// Background sync for offline mutations
+// ============================================================
+// Background sync para mutações offline
+// ============================================================
+
 self.addEventListener('sync', (event) => {
   if (event.tag === 'sync-mutations') {
     event.waitUntil(syncMutations());
@@ -158,26 +194,29 @@ self.addEventListener('sync', (event) => {
 });
 
 async function syncMutations() {
-  const db = await openDB();
-  const tx = db.transaction('mutations', 'readwrite');
-  const store = tx.objectStore('mutations');
-  const mutations = await store.getAll();
+  try {
+    const db = await openDB();
+    const tx = db.transaction('mutations', 'readwrite');
+    const store = tx.objectStore('mutations');
+    const mutations = await store.getAll();
 
-  for (const mutation of mutations) {
-    try {
-      await fetch(mutation.url, {
-        method: mutation.method,
-        headers: mutation.headers,
-        body: mutation.body,
-      });
-      await store.delete(mutation.id);
-    } catch (error) {
-      console.error('Failed to sync mutation:', error);
+    for (const mutation of mutations) {
+      try {
+        await fetch(mutation.url, {
+          method: mutation.method,
+          headers: mutation.headers,
+          body: mutation.body,
+        });
+        await store.delete(mutation.id);
+      } catch (error) {
+        console.error('Failed to sync mutation:', error);
+      }
     }
+  } catch {
+    // IndexedDB pode não estar disponível em todos os contextos
   }
 }
 
-// IndexedDB for offline mutations
 function openDB() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('hub-music-offline', 1);
@@ -192,7 +231,10 @@ function openDB() {
   });
 }
 
+// ============================================================
 // Push notifications
+// ============================================================
+
 self.addEventListener('push', (event) => {
   if (!event.data) return;
 
@@ -216,17 +258,18 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
   if (event.action) {
-    // Handle action buttons
     clients.openWindow(event.action);
   } else if (event.notification.data?.url) {
-    // Handle notification click
     clients.openWindow(event.notification.data.url);
   }
 });
 
-// Message handling
+// ============================================================
+// Mensagens (skipWaiting para atualização imediata)
+// ============================================================
+
 self.addEventListener('message', (event) => {
-  if (event.data === 'skipWaiting') {
+  if (event.data === 'skipWaiting' || event.data?.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
