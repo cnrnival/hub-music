@@ -11,6 +11,7 @@
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
+import { authMiddleware } from '../middleware/auth.js';
 import { prisma } from '../utils/prisma.js';
 import { NotFoundError, ForbiddenError, ValidationError } from '../utils/errors.js';
 
@@ -237,6 +238,7 @@ export async function tracksRoutes(fastify: FastifyInstance, opts: { authRoutes?
   if (authRoutes) {
     // Create track (upload)
     fastify.post('/', {
+      onRequest: authMiddleware,
       schema: {
         consumes: ['multipart/form-data'],
         body: {
@@ -259,6 +261,7 @@ export async function tracksRoutes(fastify: FastifyInstance, opts: { authRoutes?
 
     // Update track
     fastify.patch('/:id', {
+      onRequest: authMiddleware,
       schema: {
         params: {
           type: 'object',
@@ -297,6 +300,7 @@ export async function tracksRoutes(fastify: FastifyInstance, opts: { authRoutes?
 
     // Delete track
     fastify.delete('/:id', {
+      onRequest: authMiddleware,
       schema: {
         params: {
           type: 'object',
