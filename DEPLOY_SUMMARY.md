@@ -1,23 +1,38 @@
-# Hub Music - Resumo de Deploy
+﻿# 🎯 Hub Music - Cloud Deployment Review
 
-## Arquitetura recomendada
+## Status: Pronto para Deploy
 
-- **Frontend:** um projeto no Vercel, com Root Directory `frontend`.
-- **API:** um Web Service no Render, configurado pelo `render.yaml` na raiz.
-- **Banco:** um PostgreSQL gerenciado no Render. O `render.yaml` não cria o banco.
+O backend está configurado para deploy no Render usando o arquivo `render.yaml`.
 
-Não são necessários dois projetos Vercel nem dois Web Services Render. O banco PostgreSQL é um recurso separado do serviço da API.
+## Arquitetura
+Render (frontend + backend) -> PostgreSQL (Render Managed)
 
-## Passos
+## Checklist antes do deploy
 
-1. Crie um PostgreSQL no Render e copie a Internal Database URL.
-2. Crie um Blueprint no Render usando este repositório e informe as variáveis `DATABASE_URL`, `FRONTEND_URL` e `API_URL` marcadas como `sync: false`.
-3. Faça deploy do frontend no Vercel com Root Directory `frontend` e configure `VITE_API_URL` com a URL pública da API, sem `/api` no final.
-4. Atualize `FRONTEND_URL` no Render para a URL final do frontend e faça novo deploy da API.
-5. Valide o endpoint `https://<api-render>/health` e teste cadastro/login no site publicado.
+- [ ] Banco PostgreSQL criado no Render (`hub-music-db`)
+- [ ] `DATABASE_URL` configurada no painel do Render
+- [ ] `FRONTEND_URL` configurada (URL do frontend no Vercel/Render)
+- [ ] `JWT_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECRET` configuradas
+- [ ] `npm run build` testado localmente (`cd backend && npm run build`)
+- [ ] `npx prisma migrate deploy` testado com banco real
+- [ ] `npx tsx prisma/seed.ts` rodado com sucesso
 
-O `render.yaml` configura Node.js, segredos JWT/cookie gerados pelo Render, build, migrações Prisma e start. A migração precisa acessar o banco durante o build, então `DATABASE_URL` deve estar definida antes do deploy.
+## Como fazer o deploy
 
-## Status da revisão
+1. No Render, crie um novo **Web Service** conectando seu GitHub `cnrnival/hub-music`
+2. Configure:
+   - **Root Directory:** `backend`
+   - **Build Command:** `npm install && npx prisma generate && npm run build && npx prisma migrate deploy`
+   - **Start Command:** `npm start`
+3. Adicione as variáveis de ambiente no painel do Render:
+   - `DATABASE_URL`: Internal Database URL do banco `hub-music-db`
+   - `FRONTEND_URL`: `https://hub-music.vercel.app` (ou sua URL do frontend)
+   - `JWT_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECRET`: gere valores longos e aleatórios
+   - `API_URL`: `https://hub-music.onrender.com` (ou a URL que o Render atribuir)
+4. Faça o **Manual Deploy** no Render
+5. Aguarde a mensagem "Server running on port 10000"
 
-A configuração e as instruções foram alinhadas à arquitetura Vercel + Render + PostgreSQL. O build local não foi validado neste ambiente porque `npm` não está disponível; faça a validação de build nos logs do deploy ou em uma máquina com Node.js/npm instalado.
+## Credenciais de teste (após rodar o seed)
+
+- Email: `demo@hubmusic.local` | Senha: `demo1234`
+- Email: `artist@hubmusic.local` | Senha: `demo1234`
