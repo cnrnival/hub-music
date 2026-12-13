@@ -18,6 +18,7 @@ services:
     runtime: node
     plan: free
     branch: main
+    region: ohio
     rootDir: backend
     buildCommand: "npm install --workspaces=false && npx prisma generate && npm run build && npx prisma migrate deploy"
     startCommand: "npm start"
