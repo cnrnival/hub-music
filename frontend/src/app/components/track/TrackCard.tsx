@@ -6,9 +6,8 @@
  * @languages pt-BR / en-US
  */
 
-import { cn } from '@/lib/utils';
-import { artistName, formatDuration, formatNumber } from '@/lib/utils';
-import { Play, Pause, Heart, Plus, MoreHorizontal, Music, Clock, Share2, Trash2 } from 'lucide-react';
+import { artistName, cn } from '@/lib/utils';
+import { Play, Pause, Heart, Plus, MoreHorizontal, Music, Share2, Trash2 } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/ui/dropdown-menu';
 import { usePlayerStore } from '@/state/playerStore';
@@ -22,8 +21,7 @@ interface TrackCardProps {
 }
 
 export function TrackCard({ track, variant = 'default', onPlay, onClick, showArtist = true }: TrackCardProps) {
-  const { queue, currentTrack, isPlaying } = usePlayerStore();
-  const isInQueue = queue.some((q) => q.track.id === track.id);
+  const { currentTrack, isPlaying } = usePlayerStore();
   const isCurrentTrack = currentTrack?.id === track.id;
   const isCurrentAndPlaying = isCurrentTrack && isPlaying;
 

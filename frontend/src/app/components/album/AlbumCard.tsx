@@ -26,7 +26,7 @@ export function AlbumCard({ album, onPlay, onClick }: AlbumCardProps) {
   };
 
   const handleClick = (e: React.MouseEvent) => {
-    if (e.currentTarget === e.target || e.target.closest('button')) return;
+    if (e.currentTarget === e.target || (e.target as HTMLElement).closest('button')) return;
     onClick?.();
   };
 

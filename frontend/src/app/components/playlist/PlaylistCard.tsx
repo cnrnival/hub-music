@@ -6,14 +6,12 @@
  * @languages pt-BR / en-US
  */
 
-import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/utils';
-import { Play, Heart, MoreHorizontal, ListMusic, Plus, Edit, Trash2, Heart as HeartIcon } from 'lucide-react';
+import { Play, Heart, MoreHorizontal, ListMusic, Plus, Edit, Trash2 } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Badge } from '@/ui/badge';
 import { Avatar } from '@/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/ui/dropdown-menu';
-import { usePlayerStore } from '@/state/playerStore';
 
 interface PlaylistCardProps {
   playlist: any;
@@ -28,7 +26,7 @@ export function PlaylistCard({ playlist, onPlay, onClick }: PlaylistCardProps) {
   };
 
   const handleClick = (e: React.MouseEvent) => {
-    if (e.currentTarget === e.target || e.target.closest('button')) return;
+    if (e.currentTarget === e.target || (e.target as HTMLElement).closest('button')) return;
     onClick?.();
   };
 
@@ -109,7 +107,7 @@ export function PlaylistCard({ playlist, onPlay, onClick }: PlaylistCardProps) {
         {/* Stats */}
         <div className="flex items-center gap-4 text-text-muted text-[11px] pt-1">
           <span className="flex items-center gap-1">
-            <HeartIcon className="w-3 h-3" />
+            <Heart className="w-3 h-3" />
             {formatNumber(playlist._count?.followers || 0)}
           </span>
           <span className="flex items-center gap-1">
