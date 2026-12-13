@@ -18,6 +18,8 @@
     "baseUrl": ".",
     "paths": {
       "@/components/*": ["src/app/components/*"],
+      "@/ui/*": ["src/components/ui/*"],
+      "@/common/*": ["src/app/components/common/*"],
       "@/state/*": ["src/app/state/*"],
       "@/hooks/*": ["src/app/hooks/*"],
       "@/lib/*": ["src/lib/*"],

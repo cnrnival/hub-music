@@ -6,7 +6,8 @@
  * @languages pt-BR / en-US
  */
 
-import { useState, useEffect, useNavigate } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Clock, Heart, Share2, MessageSquare, Music, User, Users, Play, MoreHorizontal, ChevronRight, Filter, ChevronDown, Search, Flag, Check, UserPlus, ListMusic } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Avatar } from '@/ui/avatar';

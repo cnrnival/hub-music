@@ -13,6 +13,12 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+export function artistName(value: any): string {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
+  return value.displayName || value.name || value.username || '';
+}
+
 export function formatDuration(seconds: number): string {
   if (!seconds || isNaN(seconds)) return '0:00';
   const mins = Math.floor(seconds / 60);

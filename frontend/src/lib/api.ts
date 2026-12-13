@@ -9,13 +9,10 @@
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL;
+const API_BASE = API_URL || 'http://localhost:3000';
 
 if (!API_URL) {
-  console.error('[API] VITE_API_URL não configurada! Configure no Vercel: Settings → Environment Variables');
-  // Em dev, usa localhost. Em prod, vai falhar explicitamente.
-  if (import.meta.env.DEV) {
-    console.warn('[API] Usando fallback localhost:3000 (apenas desenvolvimento)');
-  }
+  console.warn('[API] VITE_API_URL não configurada. Usando http://localhost:3000.');
 }
 
 class ApiClient {
@@ -23,7 +20,7 @@ class ApiClient {
 
   constructor() {
     this.client = axios.create({
-      baseURL: `${API_URL}/api`,
+      baseURL: `${API_BASE}/api`,
       withCredentials: true,
       headers: {
         'Content-Type': 'application/json'
@@ -258,62 +255,62 @@ class ApiClient {
   // Public APIs Proxy (Backend handles CORS and rate limiting)
   // Deezer
   async searchDeezer(q: string, limit?: number, page?: number) {
-    return this.client.get('/api/public/deezer/search', { params: { q, limit, page } });
+    return this.client.get('/public/deezer/search', { params: { q, limit, page } });
   }
 
   async getDeezerTrack(id: number) {
-    return this.client.get(`/api/public/deezer/track/${id}`);
+    return this.client.get(`/public/deezer/track/${id}`);
   }
 
   async getDeezerAlbum(id: number) {
-    return this.client.get(`/api/public/deezer/album/${id}`);
+    return this.client.get(`/public/deezer/album/${id}`);
   }
 
   async getDeezerArtist(id: number) {
-    return this.client.get(`/api/public/deezer/artist/${id}`);
+    return this.client.get(`/public/deezer/artist/${id}`);
   }
 
   async getDeezerPlaylist(id: number) {
-    return this.client.get(`/api/public/deezer/playlist/${id}`);
+    return this.client.get(`/public/deezer/playlist/${id}`);
   }
 
   // FreeToUse
   async searchFreeToUse(q: string, limit?: number, page?: number) {
-    return this.client.get('/api/public/freetouse/search', { params: { q, limit, page } });
+    return this.client.get('/public/freetouse/search', { params: { q, limit, page } });
   }
 
   // Jamendo
   async searchJamendo(q: string, limit?: number, page?: number) {
-    return this.client.get('/api/public/jamendo/search', { params: { q, limit, page } });
+    return this.client.get('/public/jamendo/search', { params: { q, limit, page } });
   }
 
   // LRCLIB (Lyrics)
   async searchLyrics(artist: string, track: string, album?: string, duration?: number) {
-    return this.client.get('/api/public/lrclib/lyrics', { params: { artist, track, album, duration } });
+    return this.client.get('/public/lrclib/lyrics', { params: { artist, track, album, duration } });
   }
 
   // Radio Browser
   async searchRadioStations(q: string, limit?: number, country?: string) {
-    return this.client.get('/api/public/radio/search', { params: { q, limit, country } });
+    return this.client.get('/public/radio/search', { params: { q, limit, country } });
   }
 
   async getRadioCountries() {
-    return this.client.get('/api/public/radio/countries');
+    return this.client.get('/public/radio/countries');
   }
 
   // MusicBrainz
   async searchMusicBrainz(q: string, type?: 'recording' | 'release' | 'artist', limit?: number) {
-    return this.client.get('/api/public/musicbrainz/search', { params: { q, type, limit } });
+    return this.client.get('/public/musicbrainz/recordings', { params: { q, type, limit } });
   }
 
   // ListenBrainz
   async getListenBrainzRecommendations(userId?: string, limit?: number) {
-    return this.client.get('/api/public/listenbrainz/recommendations', { params: { userId, limit } });
+    return this.client.get('/public/listenbrainz/recommendations', { params: { userId, limit } });
   }
 
   // Unified search across all public APIs
   async unifiedSearch(q: string, sources?: string[], limit?: number) {
-    return this.client.get('/api/public/unified/search', { params: { q, sources: sources?.join(','), limit } });
+    return this.client.get('/public/unified/search', { params: { q, sources: sources?.join(','), limit } });
   }
 
   // User Library (saved/followed content)

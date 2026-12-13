@@ -25,8 +25,8 @@ export function MiniWaveform({
   duration,
   progress,
   onSeek,
-  waveColor = '#FF4081',
-  progressColor = '#FF80AB',
+  waveColor = '#4D4D4D',
+  progressColor = '#1ED760',
   height = 40,
   className,
 }: MiniWaveformProps) {

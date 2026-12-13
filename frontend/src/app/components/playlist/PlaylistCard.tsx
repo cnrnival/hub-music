@@ -8,7 +8,7 @@
 
 import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/utils';
-import { Play, Heart, MoreHorizontal, ListMusic, Heart as HeartIcon } from 'lucide-react';
+import { Play, Heart, MoreHorizontal, ListMusic, Plus, Edit, Trash2, Heart as HeartIcon } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Badge } from '@/ui/badge';
 import { Avatar } from '@/ui/avatar';
@@ -155,4 +155,4 @@ export function PlaylistCard({ playlist, onPlay, onClick }: PlaylistCardProps) {
   );
 }
 
-import { ListMusic, Heart, Edit, Trash2 } from 'lucide-react';
+import { Edit, Trash2 } from 'lucide-react';

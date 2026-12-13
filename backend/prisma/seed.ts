@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import argon2 from 'argon2';
+import { hashPassword } from '../src/lib/password.js';
 
 const prisma = new PrismaClient();
 
@@ -38,12 +38,8 @@ async function main() {
   console.log('✅ Genres created');
 
   // Create demo users
-  const passwordHash = await argon2.hash('demo123', {
-    type: argon2.argon2id,
-    memoryCost: 2 ** 16,
-    timeCost: 3,
-    parallelism: 1
-  });
+  // Use the same hashing as the login route (scrypt)
+  const passwordHash = await hashPassword('demo123');
 
   const demoUser = await prisma.user.upsert({
     where: { email: 'demo@hubmusic.local' },

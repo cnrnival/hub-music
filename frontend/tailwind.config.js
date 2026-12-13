@@ -10,45 +10,45 @@ export default {
       colors: {
         // Hub Music Color Palette
         primary: {
-          DEFAULT: '#FF4081', // Rosa vibrante
-          light: '#FF80AB',
-          dark: '#E0306E',
-          foreground: '#FFFFFF'
+          DEFAULT: '#1ED760', // Verde de destaque
+          light: '#3BE477',
+          dark: '#1DB954',
+          foreground: '#000000'
         },
         background: {
-          DEFAULT: '#000000', // Preto puro
+          DEFAULT: '#000000',
           secondary: '#121212',
-          tertiary: '#1E1E1E',
-          card: '#1A1A1A',
-          hover: '#252525'
+          tertiary: '#1F1F1F',
+          card: '#181818',
+          hover: '#282828'
         },
         // Aliases for CSS @apply directives
-        card: '#1A1A1A',
-        'card-hover': '#222222',
-        'border-primary': '#333333',
-        'border-light': '#404040',
-        'border-focus': '#FF4081',
+        card: '#181818',
+        'card-hover': '#282828',
+        'border-primary': '#2A2A2A',
+        'border-light': '#3E3E3E',
+        'border-focus': '#1ED760',
         'text-primary': '#FFFFFF',
         'text-secondary': '#B3B3B3',
         'text-muted': '#727272',
         'text-inverse': '#000000',
-        success: '#4CAF50',
-        'success-bg': '#4CAF5020',
-        warning: '#FF9800',
-        'warning-bg': '#FF980020',
-        error: '#F44336',
-        'error-bg': '#F4433620',
-        info: '#00B0FF',
-        'info-bg': '#00B0FF20',
+        success: '#1ED760',
+        'success-bg': '#1ED76020',
+        warning: '#FFA42B',
+        'warning-bg': '#FFA42B20',
+        error: '#F15E6C',
+        'error-bg': '#F15E6C20',
+        info: '#539DF5',
+        'info-bg': '#539DF520',
         waveform: {
-          played: '#FF4081',
-          unplayed: '#404040',
-          progress: '#FF4081'
+          played: '#1ED760',
+          unplayed: '#4D4D4D',
+          progress: '#1ED760'
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Inter', 'system-ui', 'sans-serif']
+        sans: ['Figtree', 'system-ui', 'sans-serif'],
+        display: ['Figtree', 'system-ui', 'sans-serif']
       },
       fontSize: {
         'display-lg': ['4.5rem', { lineHeight: '1.1', letterSpacing: '-0.02em' }],
@@ -69,17 +69,17 @@ export default {
         '128': '32rem'
       },
       borderRadius: {
-        'xl': '1rem',
-        '2xl': '1.5rem',
-        '3xl': '2rem'
+        'xl': '0.5rem',
+        '2xl': '0.75rem',
+        '3xl': '1rem'
       },
       boxShadow: {
         'card': '0 4px 20px rgba(0, 0, 0, 0.4)',
         'card-hover': '0 8px 30px rgba(0, 0, 0, 0.5)',
         'player': '0 -4px 20px rgba(0, 0, 0, 0.5)',
         'modal': '0 20px 60px rgba(0, 0, 0, 0.7)',
-        'glow': '0 0 20px rgba(255, 64, 129, 0.3)',
-        'glow-lg': '0 0 40px rgba(255, 64, 129, 0.4)'
+        'glow': '0 8px 8px rgba(0, 0, 0, 0.3)',
+        'glow-lg': '0 8px 8px rgba(0, 0, 0, 0.3)'
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out',

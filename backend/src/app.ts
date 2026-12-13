@@ -15,6 +15,8 @@ import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
+import helmet from '@fastify/helmet';
+import csrf from '@fastify/csrf-protection';
 
 import { authRoutes } from './routes/auth.js';
 import { tracksRoutes } from './routes/tracks.js';
@@ -28,6 +30,15 @@ import { prisma } from './utils/prisma.js';
 
 dotenv.config();
 
+// Fail fast if required secrets are not set
+const requiredEnvVars = ['JWT_SECRET', 'JWT_REFRESH_SECRET', 'COOKIE_SECRET', 'FRONTEND_URL'];
+for (const envVar of requiredEnvVars) {
+  if (!process.env[envVar]) {
+    console.error(`❌ Missing required environment variable: ${envVar}`);
+    process.exit(1);
+  }
+}
+
 const app = Fastify({
   logger: {
     level: process.env.NODE_ENV === 'production' ? 'info' : 'debug'
@@ -35,23 +46,43 @@ const app = Fastify({
 });
 
 async function setupPlugins() {
-  // CORS - allow configured frontend + known Vercel domain + localhost
-  const allowedOrigins: string[] = [
-    process.env.FRONTEND_URL ?? '',
-    'https://hub-music.vercel.app',
-    'http://localhost:5173',
-    'http://127.0.0.1:5173'
-  ].filter((v): v is string => typeof v === 'string' && v.length > 0) as string[];
+  // Security headers (helmet)
+  await app.register(helmet, {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", "data:", "https:"],
+        connectSrc: ["'self'", process.env.FRONTEND_URL!, "https://api.deezer.com", "https://api.jamendo.com", "https://api.freetouse.com", "https://lrclib.net", "https://musicbrainz.org"],
+        fontSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+    crossOriginEmbedderPolicy: false, // Needed for audio playback
+  });
 
+  // CSRF Protection
+  await app.register(csrf, {
+    sessionPlugin: '@fastify/cookie',
+    cookieOpts: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    },
+  });
+
+  // CORS - only allow configured frontend URL
   await app.register(cors, {
-    origin: allowedOrigins,
+    origin: process.env.FRONTEND_URL,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']
   });
 
   // Cookies
   await app.register(cookie, {
-    secret: process.env.COOKIE_SECRET || 'dev-cookie-secret-change-in-production',
+    secret: process.env.COOKIE_SECRET!,
     hook: 'onRequest',
     parseOptions: {
       httpOnly: true,
@@ -62,7 +93,7 @@ async function setupPlugins() {
 
   // JWT (access token)
   await app.register(jwt, {
-    secret: process.env.JWT_SECRET || 'dev-secret-change-in-production-at-least-32-chars-long',
+    secret: process.env.JWT_SECRET!,
     sign: {
       expiresIn: process.env.JWT_EXPIRES_IN || '15m'
     },
@@ -74,7 +105,7 @@ async function setupPlugins() {
 
   // Refresh token JWT (named instance)
   await app.register(jwt, {
-    secret: process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret-change-in-production-at-least-32-chars-long',
+    secret: process.env.JWT_REFRESH_SECRET!,
     sign: {
       expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d'
     },
@@ -93,11 +124,14 @@ async function setupPlugins() {
     }
   });
 
-  // Rate limiting
+  // Rate limiting - by user ID if authenticated, otherwise by IP
   await app.register(rateLimit, {
     max: 100,
     timeWindow: '1 minute',
-    keyGenerator: (req) => req.ip
+    keyGenerator: (req) => {
+      const userId = (req as any).user?.id;
+      return userId ? `user:${userId}` : `ip:${req.ip}`;
+    }
   });
 
   // Swagger/OpenAPI
@@ -143,14 +177,15 @@ async function setupRoutes() {
     }
   }));
 
-  // API routes with prefix
+  // Public routes (no authentication)
   await app.register(async function (fastify) {
-    // Public routes
     fastify.register(authRoutes, { prefix: '/auth' });
     fastify.register(searchRoutes, { prefix: '/search' });
-    fastify.register(publicApiRoutes, { prefix: '/api' });
+    fastify.register(publicApiRoutes, { prefix: '/public' });
+  }, { prefix: '/api' });
 
-    // Protected routes
+  // Protected routes (authentication required)
+  await app.register(async function (fastify) {
     fastify.addHook('onRequest', authMiddleware);
     fastify.register(tracksRoutes, { prefix: '/tracks' });
     fastify.register(playlistsRoutes, { prefix: '/playlists' });

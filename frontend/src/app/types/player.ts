@@ -12,6 +12,8 @@ export interface Track {
   artist: string;
   coverUrl?: string;
   audioUrl: string;
+  streamUrl?: string;
+  previewUrl?: string;
   durationSeconds: number;
   waveformData?: number[];
   user?: {
@@ -94,6 +96,8 @@ export interface PlayerState {
   previous: () => void;
   setVolume: (volume: number) => void;
   setPlaybackRate: (rate: number) => void;
+  setPosition: (seconds: number) => void;
+  setDuration: (seconds: number) => void;
   toggleMute: () => void;
 
   // Actions — Queue Management

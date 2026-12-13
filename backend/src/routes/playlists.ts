@@ -14,6 +14,9 @@ import { z } from 'zod';
 import { prisma } from '../utils/prisma.js';
 import { NotFoundError, ForbiddenError, ValidationError } from '../utils/errors.js';
 
+// No local storage — audio URLs from public APIs (Deezer, etc.) are used directly
+const generateSignedUrl = (url: string): string => url;
+
 const playlistQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(50).default(20),
@@ -166,12 +169,9 @@ export async function playlistsRoutes(fastify: FastifyInstance) {
       // Could add playlist likes later
     }
 
-    // Generate signed URLs for tracks
-    const { generateSignedUrl } = await import('../services/storage.js');
-
     const tracksWithUrls = await Promise.all(
       playlist.tracks.map(async (pt: any) => {
-        const audioUrl = await generateSignedUrl(pt.track.audioUrl);
+        const audioUrl = generateSignedUrl(pt.track.audioUrl);
         return {
           ...pt,
           track: {

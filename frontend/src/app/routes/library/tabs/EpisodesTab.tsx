@@ -8,13 +8,13 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { cn } from '../../../../../lib/utils';
-import { api } from '../../../../../lib/api';
-import { useLibraryStore } from '../../../../../state/libraryStore';
-import { useAuth } from '../../../../../hooks/auth/useAuth';
-import { EmptyState } from '../../../../../components/common/EmptyState';
+import { cn } from '@/lib/utils';
+import { api } from '@/lib/api';
+import { useLibraryStore } from '@/state/libraryStore';
+import { useAuth } from '@/hooks/auth/useAuth';
+import { EmptyState } from '@/common/EmptyState';
 import { Mic, Clock } from 'lucide-react';
-import { Button } from '../../../../../components/ui/button';
+import { Button } from '@/ui/button';
 
 export function EpisodesTab() {
   const { user } = useAuth();
@@ -127,4 +127,4 @@ export function EpisodesTab() {
   );
 }
 
-import { formatDuration } from '../../../../../lib/utils';export default EpisodesTab;
+import { formatDuration } from '@/lib/utils';export default EpisodesTab;

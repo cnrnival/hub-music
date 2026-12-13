@@ -8,9 +8,11 @@
 
 import { useEffect, useCallback } from 'react';
 import { usePlayerStore } from '../../state/playerStore';
-import type { PlayerSnapshot, SNAPSHOT_STORAGE_KEY, SNAPSHOT_VERSION, SNAPSHOT_MAX_AGE } from '../../types/player';
+import type { PlayerSnapshot } from '../../types/player';
+import { SNAPSHOT_VERSION, SNAPSHOT_MAX_AGE } from '../../types/player';
 
-const STORAGE_KEY = SNAPSHOT_STORAGE_KEY;
+// Chave separada do persist do Zustand para evitar sobrescrever o mesmo dado
+const STORAGE_KEY = 'hubmusic:player:manual-snapshot';
 const VERSION = SNAPSHOT_VERSION;
 const MAX_AGE = SNAPSHOT_MAX_AGE;
 

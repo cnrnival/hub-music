@@ -63,8 +63,8 @@ export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile
     return (
       <aside
         className={cn(
-          'fixed left-0 top-0 z-40 h-screen bg-background border-r border-border transition-all duration-300 flex flex-col',
-          collapsed ? 'w-16' : 'w-64',
+          'fixed left-2 top-2 bottom-[80px] z-40 bg-background-secondary rounded-lg overflow-hidden transition-all duration-300 flex flex-col',
+          collapsed ? 'w-16' : 'w-[280px]',
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
         aria-label="Navegação principal"
@@ -73,10 +73,10 @@ export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile
           {/* Logo */}
           <div className="flex items-center justify-between h-16 px-4 border-b border-border">
             <NavLink to="/" className="flex items-center gap-2" onClick={onCloseMobile}>
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center">
-                <Music className="w-5 h-5 text-white" />
+              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                <Music className="w-5 h-5 text-black" />
               </div>
-              {!collapsed && <span className="font-bold text-xl gradient-text">Hub Music</span>}
+              {!collapsed && <span className="font-bold text-xl text-text-primary">Hub Music</span>}
             </NavLink>
             <Button
               variant="ghost"
@@ -138,10 +138,10 @@ export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile
         {/* Logo & Collapse toggle */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-border">
           <NavLink to="/" className="flex items-center gap-2 flex-1" onClick={onCloseMobile}>
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center flex-shrink-0">
-              <Music className="w-5 h-5 text-white" />
+            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
+              <Music className="w-5 h-5 text-black" />
             </div>
-            {!collapsed && <span className="font-bold text-xl gradient-text truncate">Hub Music</span>}
+            {!collapsed && <span className="font-bold text-xl text-text-primary truncate">Hub Music</span>}
           </NavLink>
           <Button
             variant="ghost"
@@ -162,9 +162,9 @@ export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile
               to={item.path}
               onClick={onCloseMobile}
               className={({ isActive }) => cn(
-                'flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors',
-                'text-text-secondary hover:text-text-primary hover:bg-background-tertiary',
-                isActive && 'bg-primary/10 text-primary',
+                'flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors',
+                'text-text-secondary hover:text-text-primary hover:bg-background-hover',
+                isActive && 'bg-background-hover text-text-primary',
                 collapsed && 'justify-center'
               )}
               aria-label={item.tooltip}
@@ -202,9 +202,9 @@ export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile
                 to={item.path}
                 onClick={onCloseMobile}
                 className={({ isActive }) => cn(
-                  'flex items-center gap-3 px-3 py-2 rounded-xl transition-colors',
-                  'text-text-secondary hover:text-text-primary hover:bg-background-tertiary',
-                  isActive && 'bg-primary/10 text-primary',
+                  'flex items-center gap-3 px-3 py-2 rounded-md transition-colors',
+                  'text-text-secondary hover:text-text-primary hover:bg-background-hover',
+                  isActive && 'bg-background-hover text-text-primary',
                   collapsed && 'justify-center'
                 )}
                 title={collapsed ? item.label : undefined}

@@ -8,16 +8,16 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { cn } from '../../../../../lib/utils';
-import { api } from '../../../../../lib/api';
-import { useLibraryStore } from '../../../../../state/libraryStore';
-import { useAuth } from '../../../../../hooks/auth/useAuth';
-import { ArtistCard } from '../../../../../components/artist/ArtistCard';
-import { ArtistRow } from '../../../../../components/artist/ArtistRow';
-import { ArtistSkeleton } from '../../../../../components/artist/ArtistSkeleton';
-import { EmptyState } from '../../../../../components/common/EmptyState';
+import { cn } from '@/lib/utils';
+import { api } from '@/lib/api';
+import { useLibraryStore } from '@/state/libraryStore';
+import { useAuth } from '@/hooks/auth/useAuth';
+import { ArtistCard } from '@/components/artist/ArtistCard';
+import { ArtistRow } from '@/components/artist/ArtistRow';
+import { ArtistSkeleton } from '@/components/artist/ArtistSkeleton';
+import { EmptyState } from '@/common/EmptyState';
 import { Plus, User, UserPlus } from 'lucide-react';
-import { Button } from '../../../../../components/ui/button';
+import { Button } from '@/ui/button';
 
 export function ArtistsTab() {
   const { user } = useAuth();

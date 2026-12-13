@@ -8,6 +8,7 @@
 
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { UnauthorizedError } from '../utils/errors.js';
+import { accessCookieOptions } from '../lib/cookies.js';
 
 export async function authMiddleware(
   request: FastifyRequest,
@@ -43,27 +44,22 @@ export async function authMiddleware(
       const refreshToken = request.cookies.refreshToken;
       if (refreshToken) {
         try {
-          // Use the second JWT instance for refresh token (accessToken is default)
+          // Refresh token is signed and verified by the refresh JWT instance
           const decoded = await request.server.jwt.verify<{ userId: string }>(refreshToken, {
-            secret: process.env.JWT_REFRESH_SECRET
-          } as any);
+            key: process.env.JWT_REFRESH_SECRET!
+          });
 
           // Generate new access token
           const newAccessToken = request.server.jwt.sign(
-            { userId: (decoded as any).userId },
+            { userId: decoded.userId },
             { expiresIn: process.env.JWT_EXPIRES_IN || '15m' }
           );
 
           // Set new access token cookie
-          reply.setCookie('accessToken', newAccessToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            maxAge: 15 * 60 // 15 minutes
-          });
+          reply.setCookie('accessToken', newAccessToken, accessCookieOptions());
 
           // Attach user to request
-          (request as any).user = { id: (decoded as any).userId };
+          (request as any).user = { id: decoded.userId };
           return;
         } catch (refreshErr) {
           throw new UnauthorizedError('Sessão expirada, faça login novamente');

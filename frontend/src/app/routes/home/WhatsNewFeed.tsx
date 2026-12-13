@@ -238,4 +238,4 @@ export function WhatsNewFeed({
   );
 }
 
-import { ChevronRight, Music, Music2, ListMusic, User, Clock, Calendar, Bell, BellOff, Play, Heart, MoreHorizontal, Share2, Plus } from 'lucide-react';export default WhatsNewFeed;
+import { ChevronRight, Music2, ListMusic, User, Share2, Plus } from 'lucide-react';export default WhatsNewFeed;

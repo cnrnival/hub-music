@@ -30,7 +30,7 @@ export function PanelSection() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-black flex flex-col">
       {/* Mobile sidebar overlay */}
       {mobileSidebarOpen && (
         <div
@@ -51,8 +51,9 @@ export function PanelSection() {
       {/* Main content area */}
       <main
         className={`
-          flex-1 flex flex-col overflow-hidden transition-all duration-300
-          lg:ml-64 ${sidebarCollapsed ? 'lg:ml-16' : ''}
+          flex-1 flex flex-col overflow-hidden bg-background-secondary transition-all duration-300
+          mt-2 mb-[80px] mr-2 ml-2 rounded-lg
+          lg:ml-[288px] ${sidebarCollapsed ? 'lg:ml-[76px]' : ''}
         `}
       >
         {/* Top Bar */}

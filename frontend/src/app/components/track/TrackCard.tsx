@@ -7,8 +7,8 @@
  */
 
 import { cn } from '@/lib/utils';
-import { formatDuration, formatNumber } from '@/lib/utils';
-import { Play, Heart, MoreHorizontal, Heart as HeartFilled } from 'lucide-react';
+import { artistName, formatDuration, formatNumber } from '@/lib/utils';
+import { Play, Heart, Plus, MoreHorizontal, Heart as HeartFilled } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Badge } from '@/ui/badge';
 import { Avatar } from '@/ui/avatar';
@@ -104,7 +104,7 @@ export function TrackCard({ track, variant = 'default', onPlay, onClick, showArt
         </h3>
         {showArtist && track.artist && (
           <p className={cn('text-text-secondary truncate', variant === 'compact' ? 'text-xs' : 'text-sm')}>
-            {track.artist}
+            {artistName(track.artist)}
           </p>
         )}
 

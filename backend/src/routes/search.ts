@@ -13,6 +13,10 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { prisma } from '../utils/prisma.js';
 import { ValidationError } from '../utils/errors.js';
+import { searchDeezer } from '../services/deezer.js';
+
+// No local storage — audio URLs from public APIs (Deezer, etc.) are used directly
+const generateSignedUrl = (url: string): string => url;
 
 const searchQuerySchema = z.object({
   q: z.string().min(1).max(200),
@@ -117,11 +121,10 @@ export async function searchRoutes(fastify: FastifyInstance) {
         prisma.track.count({ where })
       ]);
 
-      const { generateSignedUrl } = await import('../services/storage.js');
       const tracksWithUrls = await Promise.all(
         tracks.map(async (track: any) => ({
           ...track,
-          audioUrl: await generateSignedUrl(track.audioUrl),
+          audioUrl: generateSignedUrl(track.audioUrl),
           userLiked: userId ? !!(await prisma.like.findUnique({
             where: { userId_trackId: { userId, trackId: track.id } }
           })) : false,
@@ -137,7 +140,7 @@ export async function searchRoutes(fastify: FastifyInstance) {
     // Search Deezer via proxy
     if (source === 'deezer' || source === 'all') {
       try {
-        const deezerResults = await searchDeezer(q, limit);
+        const deezerResults = await searchDeezerWrapper(q, limit);
         results.deezer = deezerResults;
       } catch (err) {
         console.error('Deezer search failed:', err);
@@ -260,7 +263,6 @@ export async function searchRoutes(fastify: FastifyInstance) {
 /**
  * Search Deezer API via backend proxy
  */
-async function searchDeezer(query: string, limit: number) {
-  const { searchDeezer: searchDeezerFn } = await import('../services/deezer.js');
-  return searchDeezerFn(query, limit);
+async function searchDeezerWrapper(query: string, limit: number) {
+  return searchDeezer(query, limit);
 }

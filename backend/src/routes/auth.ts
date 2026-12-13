@@ -11,11 +11,18 @@ import { z } from 'zod';
 import { hashPassword, verifyPassword } from '../lib/password.js';
 import { prisma } from '../utils/prisma.js';
 import { ConflictError, ValidationError } from '../utils/errors.js';
+import { authMiddleware } from '../middleware/auth.js';
+import { accessCookieOptions, refreshCookieOptions, clearCookieOptions } from '../lib/cookies.js';
 
 const registerSchema = z.object({
   username: z.string().min(3).max(50).regex(/^[a-zA-Z0-9_]+$/),
   email: z.string().email(),
-  password: z.string().min(6),
+  password: z.string()
+    .min(12, 'Password must be at least 12 characters')
+    .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
+    .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
+    .regex(/[0-9]/, 'Password must contain at least one number')
+    .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character'),
   displayName: z.string().max(100).optional()
 });
 
@@ -34,7 +41,7 @@ export async function authRoutes(fastify: FastifyInstance) {
         properties: {
           username: { type: 'string', minLength: 3, maxLength: 50 },
           email: { type: 'string', format: 'email' },
-          password: { type: 'string', minLength: 6 },
+          password: { type: 'string', minLength: 12 },
           displayName: { type: 'string', maxLength: 100 }
         }
       },
@@ -100,23 +107,12 @@ export async function authRoutes(fastify: FastifyInstance) {
 
     const refreshToken = fastify.jwt.sign(
       { userId: user.id },
-      { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
+      { key: process.env.JWT_REFRESH_SECRET!, expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
     );
 
     // Set cookies
-    reply.setCookie('accessToken', accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 15 * 60 // 15 minutes
-    });
-
-    reply.setCookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 // 7 days
-    });
+    reply.setCookie('accessToken', accessToken, accessCookieOptions());
+    reply.setCookie('refreshToken', refreshToken, refreshCookieOptions());
 
     return reply.status(201).send({ user });
   });
@@ -158,23 +154,12 @@ export async function authRoutes(fastify: FastifyInstance) {
 
     const refreshToken = fastify.jwt.sign(
       { userId: user.id },
-      { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
+      { key: process.env.JWT_REFRESH_SECRET!, expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
     );
 
     // Set cookies
-    reply.setCookie('accessToken', accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 15 * 60
-    });
-
-    reply.setCookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60
-    });
+    reply.setCookie('accessToken', accessToken, accessCookieOptions());
+    reply.setCookie('refreshToken', refreshToken, refreshCookieOptions());
 
     return {
       user: {
@@ -190,17 +175,8 @@ export async function authRoutes(fastify: FastifyInstance) {
 
   // Logout
   fastify.post('/logout', async (_request: FastifyRequest, reply: FastifyReply) => {
-    reply.clearCookie('accessToken', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax'
-    });
-
-    reply.clearCookie('refreshToken', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax'
-    });
+    reply.clearCookie('accessToken', clearCookieOptions());
+    reply.clearCookie('refreshToken', clearCookieOptions());
 
     return { message: 'Logout realizado com sucesso' };
   });
@@ -214,34 +190,23 @@ export async function authRoutes(fastify: FastifyInstance) {
     }
 
     try {
-      const decoded = await fastify.jwt.verify(refreshToken, {
-        secret: process.env.JWT_REFRESH_SECRET
-      } as any);
+      const decoded = await fastify.jwt.verify<{ userId: string }>(refreshToken, {
+        key: process.env.JWT_REFRESH_SECRET!
+      });
 
       // Generate new tokens (token rotation)
       const newAccessToken = fastify.jwt.sign(
-        { userId: (decoded as any).userId },
+        { userId: decoded.userId },
         { expiresIn: process.env.JWT_EXPIRES_IN || '15m' }
       );
 
       const newRefreshToken = fastify.jwt.sign(
-        { userId: (decoded as any).userId },
-        { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
+        { userId: decoded.userId },
+        { key: process.env.JWT_REFRESH_SECRET!, expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
       );
 
-      reply.setCookie('accessToken', newAccessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 15 * 60
-      });
-
-      reply.setCookie('refreshToken', newRefreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 7 * 24 * 60 * 60
-      });
+      reply.setCookie('accessToken', newAccessToken, accessCookieOptions());
+      reply.setCookie('refreshToken', newRefreshToken, refreshCookieOptions());
 
       return { message: 'Token renovado' };
     } catch (err) {
@@ -249,8 +214,8 @@ export async function authRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // Get current user
-  fastify.get('/me', async (request: FastifyRequest, reply: FastifyReply) => {
+  // Get current user (protegido / protected)
+  fastify.get('/me', { onRequest: authMiddleware }, async (request: FastifyRequest, reply: FastifyReply) => {
     const userId = (request as any).user?.id;
 
     if (!userId) {

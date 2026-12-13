@@ -6,7 +6,7 @@
  * @languages pt-BR / en-US
  */
 
-import { cn } from '@/lib/utils';
+import { artistName, cn } from '@/lib/utils';
 import { formatDuration, formatNumber } from '@/lib/utils';
 import { Play, Heart, MoreHorizontal, Clock, Heart as HeartIcon } from 'lucide-react';
 import { Button } from '@/ui/button';
@@ -89,7 +89,7 @@ export function TrackRow({ track, index, variant = 'default', onPlay, onClick }:
           )}
         </div>
         {track.artist && (
-          <p className="text-text-secondary truncate text-sm">{track.artist}</p>
+          <p className="text-text-secondary truncate text-sm">{artistName(track.artist)}</p>
         )}
       </div>
 
@@ -159,4 +159,4 @@ export function TrackRow({ track, index, variant = 'default', onPlay, onClick }:
   );
 }
 
-import { Music, Heart, Plus, Share2, Trash2 } from 'lucide-react';
+import { Music, Plus, Share2, Trash2 } from 'lucide-react';

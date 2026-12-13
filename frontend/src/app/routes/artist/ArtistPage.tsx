@@ -12,7 +12,7 @@ import {
   Play, Pause, Heart, Share2, MoreHorizontal, UserPlus, UserCheck,
   Music, Calendar, Users, Clock, ChevronRight, Check, Download,
   Radio, ExternalLink, Home, PlayCircle, ListMusic, Grid, List,
-  Shuffle, Flag
+  Shuffle, Flag, Disc
 } from 'lucide-react';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/ui/tooltip';
 import { Button } from '@/ui/button';
@@ -279,7 +279,7 @@ export function ArtistPage({ artistId: propArtistId }: ArtistPageProps) {
                   <Badge variant="secondary" className="ml-2 text-[10px]">{artist._count?.tracks || 0}</Badge>
                 </TabsTrigger>
                 <TabsTrigger value="albums">
-                  <SquarePlay className="w-4 h-4 mr-2" />
+                  <Disc className="w-4 h-4 mr-2" />
                   Álbuns
                   <Badge variant="secondary" className="ml-2 text-[10px]">{artist._count?.albums || 0}</Badge>
                 </TabsTrigger>
@@ -332,7 +332,7 @@ export function ArtistPage({ artistId: propArtistId }: ArtistPageProps) {
                   <section>
                     <div className="flex items-center justify-between mb-4">
                       <h2 className="font-semibold text-text-primary flex items-center gap-2">
-                        <SquarePlay className="w-5 h-5" />
+                        <Disc className="w-5 h-5" />
                         Álbuns e EPs
                       </h2>
                       <Button variant="ghost" size="sm" onClick={() => setActiveTab('albums')}>
@@ -478,7 +478,7 @@ export function ArtistPage({ artistId: propArtistId }: ArtistPageProps) {
                 </>
               ) : (
                 <div className="text-center py-12">
-                  <SquarePlay className="w-12 h-12 mx-auto mb-4 text-text-muted" />
+                  <Disc className="w-12 h-12 mx-auto mb-4 text-text-muted" />
                   <p className="text-text-secondary">Nenhum álbum encontrado</p>
                 </div>
               )}

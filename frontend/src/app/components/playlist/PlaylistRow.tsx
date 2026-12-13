@@ -139,4 +139,4 @@ export function PlaylistRow({ playlist, variant = 'default', onPlay, onClick }: 
   );
 }
 
-import { ListMusic, Heart, Plus, Edit, Trash2 } from 'lucide-react';
+import { Plus, Edit, Trash2 } from 'lucide-react';

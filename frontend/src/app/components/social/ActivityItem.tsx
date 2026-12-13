@@ -6,7 +6,7 @@
  * @languages pt-BR / en-US
  */
 
-import { Heart, Share2, UserPlus, Music, ListMusic, User, Clock, MoreHorizontal, Play, ChevronRight, MessageSquare, SquarePlay, Check, Flag } from 'lucide-react';
+import { Heart, Share2, UserPlus, Music, ListMusic, User, Clock, MoreHorizontal, Play, ChevronRight, MessageSquare, Disc, Check, Flag } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Avatar } from '../ui/avatar';
 import { Badge } from '../ui/badge';
@@ -85,7 +85,7 @@ export function ActivityItem({
       case 'track': return <Music className="w-4 h-4" />;
       case 'playlist': return <ListMusic className="w-4 h-4" />;
       case 'artist': return <User className="w-4 h-4" />;
-      case 'album': return <SquarePlay className="w-4 h-4" />;
+      case 'album': return <Disc className="w-4 h-4" />;
       default: return <Music className="w-4 h-4" />;
     }
   };

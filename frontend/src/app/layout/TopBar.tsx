@@ -38,7 +38,7 @@ export function TopBar({ onMenuClick, sidebarCollapsed }: TopBarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-background/80 backdrop-blur-lg border-b border-border flex items-center px-4 lg:px-6">
+    <header className="sticky top-0 z-30 h-16 bg-gradient-to-b from-[#1A1A1A] to-background-secondary flex items-center px-4 lg:px-6">
       {/* Mobile menu button */}
       <Button
         variant="ghost"

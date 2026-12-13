@@ -11,6 +11,9 @@ import { z } from 'zod';
 import { prisma } from '../utils/prisma.js';
 import { NotFoundError, ForbiddenError, ValidationError } from '../utils/errors.js';
 
+// No local storage — audio URLs from public APIs (Deezer, etc.) are used directly
+const generateSignedUrl = (url: string): string => url;
+
 const commentQuerySchema = z.object({
   page: z.coerce.number().min(1).default(1),
   limit: z.coerce.number().min(1).max(50).default(20)
@@ -605,11 +608,10 @@ export async function socialRoutes(fastify: FastifyInstance) {
         prisma.track.count({ where: { visibility: 'PUBLIC' } })
       ]);
 
-      const { generateSignedUrl } = await import('../services/storage.js');
       const tracksWithUrls = await Promise.all(
         tracks.map(async (track: any) => ({
           ...track,
-          audioUrl: await generateSignedUrl(track.audioUrl),
+          audioUrl: generateSignedUrl(track.audioUrl),
           userLiked: false,
           userReposted: false
         }))
@@ -679,11 +681,10 @@ export async function socialRoutes(fastify: FastifyInstance) {
     const likedSet = new Set(userLikes.map((l: any) => l.trackId));
     const repostedSet = new Set(userReposts.map((r: any) => r.trackId));
 
-    const { generateSignedUrl } = await import('../services/storage.js');
     const tracksWithUrls = await Promise.all(
       tracks.map(async (track: any) => ({
         ...track,
-        audioUrl: await generateSignedUrl(track.audioUrl),
+        audioUrl: generateSignedUrl(track.audioUrl),
         userLiked: likedSet.has(track.id),
         userReposted: repostedSet.has(track.id)
       }))
@@ -754,11 +755,10 @@ export async function socialRoutes(fastify: FastifyInstance) {
       likedSet = new Set(userLikes.map((l: any) => l.trackId));
     }
 
-    const { generateSignedUrl } = await import('../services/storage.js');
     const tracksWithUrls = await Promise.all(
       likes.map(async (like: any) => ({
         ...like.track,
-        audioUrl: await generateSignedUrl(like.track.audioUrl),
+        audioUrl: generateSignedUrl(like.track.audioUrl),
         userLiked: likedSet.has(like.track.id),
         userReposted: false
       }))
@@ -828,11 +828,10 @@ export async function socialRoutes(fastify: FastifyInstance) {
       repostedSet = new Set(userReposts.map((r: any) => r.trackId));
     }
 
-    const { generateSignedUrl } = await import('../services/storage.js');
     const tracksWithUrls = await Promise.all(
       reposts.map(async (repost: any) => ({
         ...repost.track,
-        audioUrl: await generateSignedUrl(repost.track.audioUrl),
+        audioUrl: generateSignedUrl(repost.track.audioUrl),
         userLiked: false,
         userReposted: repostedSet.has(repost.track.id)
       }))

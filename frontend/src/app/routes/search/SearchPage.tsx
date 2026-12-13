@@ -8,7 +8,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, Clock, TrendingUp, Music, User, ListMusic, PlayCircle, Mic, ChevronRight } from 'lucide-react';
+import { Search, X, Clock, TrendingUp, Music, User, ListMusic, PlayCircle, Mic, ChevronRight, Disc } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { ScrollArea } from '@/ui/scroll-area';
@@ -152,7 +152,7 @@ export function SearchPage() {
     switch (type) {
       case 'track': return <Music className="w-5 h-5" />;
       case 'artist': return <User className="w-5 h-5" />;
-      case 'album': return <SquarePlay className="w-5 h-5" />;
+      case 'album': return <Disc className="w-5 h-5" />;
       case 'playlist': return <ListMusic className="w-5 h-5" />;
       case 'show': return <Mic className="w-5 h-5" />;
       default: return <Search className="w-5 h-5" />;
@@ -323,7 +323,7 @@ export function SearchPage() {
               {[
                 { label: 'Músicas', icon: Music, href: '/search/tracks' },
                 { label: 'Artistas', icon: User, href: '/search/artists' },
-                { label: 'Álbuns', icon: SquarePlay, href: '/search/albums' },
+                { label: 'Álbuns', icon: Disc, href: '/search/albums' },
                 { label: 'Playlists', icon: ListMusic, href: '/search/playlists' },
                 { label: 'Podcasts', icon: Mic, href: '/search/shows' },
                 { label: 'Gêneros', icon: <Music className="w-5 h-5" />, href: '/search/genres' },

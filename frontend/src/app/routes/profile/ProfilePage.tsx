@@ -387,5 +387,5 @@ export function ProfilePage({ username: propUsername }: ProfilePageProps) {
   );
 }
 
-import { Check, UserCheck, Loader2, Share2, Flag } from 'lucide-react';
+import { Check, Loader2, Flag } from 'lucide-react';
 import { Tooltip } from '@/ui/tooltip';export default ProfilePage;

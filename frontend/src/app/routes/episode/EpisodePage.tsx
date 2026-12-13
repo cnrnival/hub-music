@@ -14,7 +14,7 @@ import { api } from '@/lib/api';
 import { Button } from '@/ui/button';
 import { Badge } from '@/common/Badge';
 import { Avatar } from '@/common/Avatar';
-import { DropdownMenu } from '@/common/DropdownMenu';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/common/DropdownMenu';
 import { Waveform } from '@/components/player/Waveform';
 import { MiniWaveform } from '@/components/player/MiniWaveform';
 import { VolumeSlider } from '@/components/player/VolumeSlider';

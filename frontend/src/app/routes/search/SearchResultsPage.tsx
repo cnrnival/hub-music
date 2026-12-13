@@ -8,7 +8,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, X, ChevronRight, Music, User, PlayCircle, ListMusic, Mic, Filter, Loader2 } from 'lucide-react';
+import { Search, X, ChevronRight, Music, User, PlayCircle, ListMusic, Mic, Filter, Loader2, Disc } from 'lucide-react';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/ui/tabs';
@@ -38,7 +38,7 @@ const TABS: { id: SearchTab; label: string; icon: React.ReactNode; count?: numbe
   { id: 'all', label: 'Todos', icon: <Search className="w-4 h-4" /> },
   { id: 'tracks', label: 'Músicas', icon: <Music className="w-4 h-4" /> },
   { id: 'artists', label: 'Artistas', icon: <User className="w-4 h-4" /> },
-  { id: 'albums', label: 'Álbuns', icon: <SquarePlay className="w-4 h-4" /> },
+  { id: 'albums', label: 'Álbuns', icon: <Disc className="w-4 h-4" /> },
   { id: 'playlists', label: 'Playlists', icon: <ListMusic className="w-4 h-4" /> },
   { id: 'shows', label: 'Podcasts', icon: <Mic className="w-4 h-4" /> },
 ];
@@ -371,7 +371,7 @@ export function SearchResultsPage() {
                     <section>
                       <div className="flex items-center justify-between mb-3">
                         <h3 className="font-semibold text-text-primary flex items-center gap-2">
-                          <SquarePlay className="w-5 h-5" />
+                          <Disc className="w-5 h-5" />
                           Álbuns
                         </h3>
                         <Button variant="ghost" size="sm" onClick={() => handleTabChange('albums')}>
@@ -528,7 +528,7 @@ export function SearchResultsPage() {
                   </>
                 ) : (
                   <EmptyState
-                    icon={SquarePlay}
+                    icon={Disc}
                     title="Nenhum álbum encontrado"
                     description={`Nenhum álbum corresponde a "${decodedQuery}"`}
                   />
@@ -588,4 +588,4 @@ export function SearchResultsPage() {
   );
 }
 
-import { Grid, List, Loader2 } from 'lucide-react';export default SearchResultsPage;
+import { Grid, List } from 'lucide-react';export default SearchResultsPage;

@@ -300,4 +300,3 @@ function CommentInput({ onSubmit, currentTime = 0, duration = 0 }: CommentInputP
   );
 }
 
-import { X } from 'lucide-react';

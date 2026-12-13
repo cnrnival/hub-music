@@ -189,4 +189,4 @@ export function SocialPrompting({
   );
 }
 
-import { ChevronRight, Users, UserPlus, Music, Apple, Search, Check, Plus, MoreHorizontal, User } from 'lucide-react';export default SocialPrompting;
+import { ChevronRight, User } from 'lucide-react';export default SocialPrompting;

@@ -9,6 +9,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { api } from '@/lib/api';
+import { useAudioStore } from '../hooks/player/useAudio';
 import type {
   Track,
   QueuedTrack,
@@ -16,10 +17,8 @@ import type {
   PlayContext,
   PlayerState,
   PlayerSnapshot,
-  SNAPSHOT_STORAGE_KEY,
-  SNAPSHOT_VERSION,
-  SNAPSHOT_MAX_AGE,
 } from '../types/player';
+import { SNAPSHOT_STORAGE_KEY, SNAPSHOT_VERSION, SNAPSHOT_MAX_AGE } from '../types/player';
 
 // Helper to create QueuedTrack from Track
 function createQueuedTrack(track: Track, source: QueuedTrack['source'] = 'local', addedBy: QueuedTrack['addedBy'] = 'user'): QueuedTrack {
@@ -45,7 +44,8 @@ async function fetchTracksForContext(context: PlayContext): Promise<{ tracks: Tr
     }
     case 'playlist': {
       const response = await api.getPlaylist(context.playlistId);
-      tracks = response.data.playlist?.tracks || [];
+      const items = response.data.playlist?.tracks || [];
+      tracks = items.map((item: any) => item.track ?? item);
       startIndex = context.startIndex ?? 0;
       break;
     }
@@ -101,8 +101,7 @@ export const usePlayerStore = create<PlayerState>()(
       // --- Playback Actions ---
 
       play: async (context: PlayContext, options?: { startPosition?: number }) => {
-        const { audio } = await import('../hooks/player/useAudio');
-        const { waveform } = await import('../hooks/player/useWaveform');
+        const audio = useAudioStore.getState();
 
         const { tracks, startIndex } = await fetchTracksForContext(context);
         if (tracks.length === 0) return;
@@ -120,6 +119,10 @@ export const usePlayerStore = create<PlayerState>()(
           position: options?.startPosition ?? 0,
         });
 
+        // Stop the previous audio before creating the new one
+        audio.currentHowl?.stop();
+        audio.currentHowl?.unload();
+
         // Play via audio hook
         const howl = audio.createHowl(firstTrack.streamUrl || firstTrack.audioUrl);
         howl.once('load', () => {
@@ -132,18 +135,15 @@ export const usePlayerStore = create<PlayerState>()(
         howl.on('pause', () => set({ isPlaying: false }));
 
         audio.setCurrentHowl(howl);
-        waveform.load(firstTrack.id, firstTrack.waveformData || []);
       },
 
       pause: () => {
-        const { audio } = require('../hooks/player/useAudio');
-        audio.getState().currentHowl?.pause();
+        useAudioStore.getState().currentHowl?.pause();
         set({ isPlaying: false });
       },
 
       togglePlay: () => {
-        const { audio } = require('../hooks/player/useAudio');
-        const howl = audio.getState().currentHowl;
+        const howl = useAudioStore.getState().currentHowl;
         if (howl) {
           if (howl.playing()) {
             howl.pause();
@@ -156,8 +156,7 @@ export const usePlayerStore = create<PlayerState>()(
       },
 
       seek: (seconds: number) => {
-        const { audio } = require('../hooks/player/useAudio');
-        const howl = audio.getState().currentHowl;
+        const howl = useAudioStore.getState().currentHowl;
         if (howl) {
           const duration = howl.duration();
           const clamped = Math.max(0, Math.min(seconds, duration || seconds));
@@ -209,8 +208,9 @@ export const usePlayerStore = create<PlayerState>()(
           });
 
           // Play next track
-          const { audio } = require('../hooks/player/useAudio');
-          const { waveform } = require('../hooks/player/useWaveform');
+          const audio = useAudioStore.getState();
+          audio.currentHowl?.stop();
+          audio.currentHowl?.unload();
           const howl = audio.createHowl(nextTrack.track.streamUrl || nextTrack.track.audioUrl);
           howl.once('load', () => {
             set({ duration: howl.duration() });
@@ -218,7 +218,6 @@ export const usePlayerStore = create<PlayerState>()(
           });
           howl.on('end', () => get().next());
           audio.setCurrentHowl(howl);
-          waveform.load(nextTrack.track.id, nextTrack.track.waveformData || []);
         }
       },
 
@@ -252,8 +251,9 @@ export const usePlayerStore = create<PlayerState>()(
             isPlaying: true,
           });
 
-          const { audio } = require('../hooks/player/useAudio');
-          const { waveform } = require('../hooks/player/useWaveform');
+          const audio = useAudioStore.getState();
+          audio.currentHowl?.stop();
+          audio.currentHowl?.unload();
           const howl = audio.createHowl(prevTrack.track.streamUrl || prevTrack.track.audioUrl);
           howl.once('load', () => {
             set({ duration: howl.duration() });
@@ -261,21 +261,22 @@ export const usePlayerStore = create<PlayerState>()(
           });
           howl.on('end', () => get().next());
           audio.setCurrentHowl(howl);
-          waveform.load(prevTrack.track.id, prevTrack.track.waveformData || []);
         }
       },
 
       setVolume: (volume: number) => {
         const clamped = Math.max(0, Math.min(1, volume));
-        const { audio } = require('../hooks/player/useAudio');
-        audio.getState().currentHowl?.volume(clamped);
+        useAudioStore.getState().currentHowl?.volume(clamped);
         set({ volume: clamped });
       },
 
+      setPosition: (seconds: number) => set({ position: seconds }),
+
+      setDuration: (seconds: number) => set({ duration: seconds }),
+
       setPlaybackRate: (rate: number) => {
         const clamped = Math.max(0.5, Math.min(2, rate));
-        const { audio } = require('../hooks/player/useAudio');
-        audio.getState().currentHowl?.rate(clamped);
+        useAudioStore.getState().currentHowl?.rate(clamped);
         set({ playbackRate: clamped });
       },
 
@@ -332,9 +333,9 @@ export const usePlayerStore = create<PlayerState>()(
       },
 
       clearQueue: () => {
-        const { audio } = require('../hooks/player/useAudio');
-        audio.getState().currentHowl?.stop();
-        audio.getState().currentHowl?.unload();
+        const audio = useAudioStore.getState();
+        audio.currentHowl?.stop();
+        audio.currentHowl?.unload();
         audio.setCurrentHowl(null);
         set({
           queue: [],
@@ -430,14 +431,12 @@ export const usePlayerStore = create<PlayerState>()(
 
         // Restore audio if there's a current track
         if (snapshot.currentTrack && snapshot.queue[snapshot.currentIndex]) {
-          const { audio } = require('../hooks/player/useAudio');
+          const audio = useAudioStore.getState();
           const howl = audio.createHowl(snapshot.currentTrack.streamUrl || snapshot.currentTrack.audioUrl);
           howl.once('load', () => {
             howl.seek(snapshot.position);
           });
           audio.setCurrentHowl(howl);
-          const { waveform } = require('../hooks/player/useWaveform');
-          waveform.load(snapshot.currentTrack.id, snapshot.currentTrack.waveformData || []);
         }
       },
 

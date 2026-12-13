@@ -9,7 +9,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
-  Users, UserPlus, Heart, Music, Sparkles, RefreshCw,
+  Users, User, UserPlus, Heart, Music, Sparkles, RefreshCw,
   Share2, MoreHorizontal, ChevronRight, Check, X,
   Calendar, Clock, TrendingUp, BarChart2,
   Play, Loader2, Download, LogOut, Moon, Smartphone, Shuffle, Settings, Edit

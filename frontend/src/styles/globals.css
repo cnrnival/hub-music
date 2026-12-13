@@ -5,24 +5,24 @@
 @layer base {
   :root {
     /* Core Colors - Black & Pink Theme */
-    --color-primary: #FF4081;
-    --color-primary-light: #FF80AB;
-    --color-primary-dark: #E0306E;
-    --color-primary-glow: #FF4081;
-    --color-primary-glow-lg: #FF4081;
+    --color-primary: #1ED760;
+    --color-primary-light: #3BE477;
+    --color-primary-dark: #1DB954;
+    --color-primary-glow: #1ED760;
+    --color-primary-glow-lg: #1ED760;
 
     --color-background: #000000;
     --color-background-secondary: #121212;
-    --color-background-tertiary: #1E1E1E;
+    --color-background-tertiary: #1F1F1F;
     --color-background-hover: #282828;
     --color-background-pressed: #333333;
 
-    --color-card: #1A1A1A;
-    --color-card-hover: #222222;
+    --color-card: #181818;
+    --color-card-hover: #282828;
 
     --color-border: #2A2A2A;
-    --color-border-light: #333333;
-    --color-border-focus: #FF4081;
+    --color-border-light: #3E3E3E;
+    --color-border-focus: #1ED760;
 
     --color-text-primary: #FFFFFF;
     --color-text-secondary: #B3B3B3;
@@ -32,20 +32,20 @@
     /* Semantic Colors */
     --color-success: #1ED760;
     --color-success-bg: #1ED76020;
-    --color-warning: #FFB300;
-    --color-warning-bg: #FFB30020;
-    --color-error: #FF4444;
-    --color-error-bg: #FF444420;
-    --color-info: #00B0FF;
-    --color-info-bg: #00B0FF20;
+    --color-warning: #FFA42B;
+    --color-warning-bg: #FFA42B20;
+    --color-error: #F15E6C;
+    --color-error-bg: #F15E6C20;
+    --color-info: #539DF5;
+    --color-info-bg: #539DF520;
 
     /* Shadows */
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
     --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.6);
     --shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.7);
-    --shadow-glow: 0 0 20px rgba(255, 64, 129, 0.3);
-    --shadow-glow-lg: 0 0 40px rgba(255, 64, 129, 0.5);
+    --shadow-glow: 0 8px 8px rgba(0, 0, 0, 0.3);
+    --shadow-glow-lg: 0 8px 8px rgba(0, 0, 0, 0.3);
 
     /* Radius */
     --radius-sm: 6px;
@@ -62,7 +62,7 @@
     --transition-slower: 500ms ease;
 
     /* Typography */
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
     /* Z-index scale */
@@ -257,19 +257,15 @@
 
   /* ============ GRADIENT TEXT ============ */
   .gradient-text {
-    background: linear-gradient(to right, var(--color-primary), var(--color-primary-light));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
+    color: var(--color-text-primary);
+    background: none;
+    -webkit-text-fill-color: currentColor;
   }
 
   .gradient-text-subtle {
-    background: linear-gradient(to right, color-mix(in srgb, var(--color-primary) 80%, transparent), color-mix(in srgb, var(--color-primary-light) 60%, transparent));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    color: transparent;
+    color: var(--color-text-secondary);
+    background: none;
+    -webkit-text-fill-color: currentColor;
   }
 
   /* ============ GLASS EFFECT ============ */

@@ -77,11 +77,11 @@ function showUpdateNotification(registration) {
 }
 
 // Install prompt handling
-let deferredPrompt: BeforeInstallPromptEvent | null = null;
+let deferredPrompt = null;
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
-  deferredPrompt = e as BeforeInstallPromptEvent;
+  deferredPrompt = e;
   showInstallButton();
 });
 
@@ -93,24 +93,24 @@ function showInstallButton() {
   const dismissed = localStorage.getItem('pwa-install-dismissed');
   if (dismissed && Date.now() - parseInt(dismissed) < 7 * 24 * 60 * 60 * 1000) return;
 
-  const button = document.createElement('button');
-  button.id = 'pwa-install-btn';
-  button.className = 'fixed bottom-4 right-4 z-40 bg-primary text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-slide-up';
-  button.innerHTML = `
+  const container = document.createElement('div');
+  container.id = 'pwa-install-btn';
+  container.className = 'fixed bottom-4 right-4 z-40 bg-primary text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-slide-up cursor-pointer';
+  container.innerHTML = `
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
     </svg>
     <span>Instalar App</span>
-    <button id="pwa-dismiss-btn" className="ml-2 p-1 hover:bg-white/20 rounded">
+    <span id="pwa-dismiss-btn" className="ml-2 p-1 hover:bg-white/20 rounded">
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
       </svg>
-    </button>
+    </span>
   `;
 
-  document.body.appendChild(button);
+  document.body.appendChild(container);
 
-  button.querySelector('#pwa-install-btn')?.addEventListener('click', async () => {
+  container.addEventListener('click', async () => {
     if (!deferredPrompt) return;
 
     deferredPrompt.prompt();
@@ -118,22 +118,16 @@ function showInstallButton() {
 
     if (outcome === 'accepted') {
       console.log('PWA installed');
-      button.remove();
+      container.remove();
       deferredPrompt = null;
     }
   });
 
-  button.querySelector('#pwa-dismiss-btn')?.addEventListener('click', (e) => {
+  container.querySelector('#pwa-dismiss-btn').addEventListener('click', (e) => {
     e.stopPropagation();
     localStorage.setItem('pwa-install-dismissed', Date.now().toString());
-    button.remove();
+    container.remove();
   });
-}
-
-// Type for beforeinstallprompt event
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
 // Offline indicator
@@ -164,25 +158,25 @@ if (document.readyState === 'loading') {
   setupOfflineIndicator();
 }
 
-// Export for use in React components
-export function registerSW() {
+// Helpers for use in React components
+function registerSW() {
   if ('serviceWorker' in navigator) {
     return navigator.serviceWorker.register('/sw.js');
   }
   return Promise.reject(new Error('Service Worker not supported'));
 }
 
-export function requestInstall() {
+function requestInstall() {
   if (deferredPrompt) {
     return deferredPrompt.prompt();
   }
   return Promise.reject(new Error('Install prompt not available'));
 }
 
-export function isInstalled() {
+function isInstalled() {
   return window.matchMedia('(display-mode: standalone)').matches;
 }
 
-export function isOnline() {
+function isOnline() {
   return navigator.onLine;
 }

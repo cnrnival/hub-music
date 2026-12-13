@@ -64,8 +64,8 @@ export interface WaveformRegion {
 }
 
 const DEFAULT_OPTIONS: WaveformOptions = {
-  waveColor: '#333333',
-  progressColor: '#FF4081',
+  waveColor: '#4D4D4D',
+  progressColor: '#1ED760',
   cursorColor: '#FFFFFF',
   barWidth: 2,
   barGap: 1,
@@ -231,7 +231,7 @@ export const useWaveformStore = create<WaveformState>((set, get) => ({
         id: region.id,
         start: region.start,
         end: region.end,
-        color: region.color || 'rgba(255, 64, 129, 0.3)',
+        color: region.color || 'rgba(30, 215, 96, 0.3)',
         content: region.content,
         drag: region.drag ?? false,
         resize: region.resize ?? false,

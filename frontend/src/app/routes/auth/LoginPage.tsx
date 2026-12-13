@@ -183,7 +183,7 @@ export function LoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="seu@email.com"
-                      className="pl-10"
+                      className="pl-12"
                       autoComplete="email"
                       disabled={isLoading}
                       aria-invalid={!!error}
@@ -209,7 +209,7 @@ export function LoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="pl-10 pr-10"
+                      className="pl-12 pr-12"
                       autoComplete="current-password"
                       disabled={isLoading}
                     />
@@ -268,9 +268,9 @@ export function LoginPage() {
               </p>
 
               <p className="text-text-muted text-xs text-center max-w-xs">
-                Ao continuar, você concorda com nossos
-                <Link to="/terms" className="text-primary hover:underline">Termos de Serviço</Link>
-                e
+                Ao continuar, você concorda com nossos{' '}
+                <Link to="/terms" className="text-primary hover:underline">Termos de Serviço</Link>{' '}
+                e{' '}
                 <Link to="/privacy" className="text-primary hover:underline">Política de Privacidade</Link>
               </p>
             </CardFooter>

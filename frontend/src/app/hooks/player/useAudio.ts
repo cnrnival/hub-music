@@ -108,6 +108,3 @@ export function useAudio() {
 
   return store;
 }
-
-// Export singleton instance for non-React usage
-export const audio = useAudioStore.getState();

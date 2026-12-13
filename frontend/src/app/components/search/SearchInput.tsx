@@ -10,6 +10,7 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Search, X, Clock, TrendingUp, Keyboard, Command } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
+import { Button } from '@/ui/button';
 import { useDebouncedCallback } from '@/hooks/ui/useDebounce';
 import { useKeyboardShortcuts } from '@/hooks/ui/useKeyboardShortcuts';
 import { api } from '@/lib/api';
@@ -68,8 +69,9 @@ export function SearchInput({
 
   // Load trending searches
   useEffect(() => {
-    api.get<string[]>('/search/trending').then(res => {
-      setTrendingSearches(res.data.slice(0, 5));
+    api.getTrending().then((res) => {
+      const list = res.data?.trending ?? res.data ?? [];
+      setTrendingSearches((Array.isArray(list) ? list : []).slice(0, 5));
     }).catch(() => {});
   }, []);
 
@@ -82,8 +84,9 @@ export function SearchInput({
 
     setIsLoading(true);
     try {
-      const res = await api.get<SearchSuggestion[]>(`/search/suggest?q=${encodeURIComponent(query)}`);
-      setSuggestions(res.data);
+      const res = await api.searchSuggest(query, 6);
+      const list = res.data?.suggestions ?? res.data ?? [];
+      setSuggestions(Array.isArray(list) ? list : []);
     } catch {
       setSuggestions([]);
     } finally {

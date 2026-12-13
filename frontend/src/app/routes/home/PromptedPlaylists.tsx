@@ -139,4 +139,4 @@ export function createPromptedPlaylists(
   }));
 }
 
-import { ChevronRight, Music, Heart, User, Sparkles, Shuffle, Play, MoreHorizontal, Share2, Plus, Download, Radio } from 'lucide-react';export default PromptedPlaylists;
+import { Music, User, Share2, Plus, Download, Radio } from 'lucide-react';export default PromptedPlaylists;
