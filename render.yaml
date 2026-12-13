@@ -20,7 +20,7 @@ services:
     branch: main
     region: ohio
     rootDir: backend
-    buildCommand: "npm install --workspaces=false && npx prisma generate && npm run build && npx prisma migrate deploy"
+    buildCommand: "npm install --include=dev --workspaces=false && npx prisma generate && npm run build && npx prisma migrate deploy"
     startCommand: "npm start"
     healthCheckPath: /health
     envVars:
