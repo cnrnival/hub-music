@@ -124,13 +124,18 @@ O Render usará o arquivo `render.yaml` na raiz do projeto para configurar autom
 Se quiser testar localmente antes do deploy, você precisa de um banco PostgreSQL:
 
 ```powershell
-# Backend
+# Banco local (opcional - sobe PostgreSQL embutido)
+cd backend
+bun run db:local
+
+# Backend (outro terminal)
 cd backend
 npm install
 cp .env.example .env
 # Edite o .env com sua DATABASE_URL do PostgreSQL
 npm run prisma:generate
 npm run prisma:migrate
+npx tsx prisma/seed.ts
 npm run dev
 
 # Frontend (outro terminal)
@@ -140,6 +145,10 @@ npm run dev
 ```
 
 O front estará em **http://localhost:5173** e o back em **http://localhost:3000**.
+
+**Credenciais de teste (após rodar o seed):**
+- Email: `demo@hubmusic.local` | Senha: `demo1234`
+- Email: `artist@hubmusic.local` | Senha: `demo1234`
 
 ---
 
@@ -157,9 +166,30 @@ O backend está configurado para deploy no [Render](https://render.com) usando o
 1. No Render, crie um novo **Web Service** conectando seu GitHub
 2. O Render cria automaticamente o banco PostgreSQL (`hub-music-db`)
 3. Use o arquivo `render.yaml` na raiz do projeto para configurar automaticamente
-4. Configure as variáveis `FRONTEND_URL`, `API_URL` no painel do Render
+4. Configure as variáveis de ambiente no painel do Render:
+
+| Variável | Valor de exemplo |
+|----------|-----------------|
+| `NODE_ENV` | `production` |
+| `PORT` | `10000` |
+| `DATABASE_URL` | Internal Database URL do banco PostgreSQL |
+| `JWT_SECRET` | Chave secreta longa e aleatória |
+| `JWT_REFRESH_SECRET` | Chave secreta longa e aleatória |
+| `JWT_EXPIRES_IN` | `15m` |
+| `JWT_REFRESH_EXPIRES_IN` | `7d` |
+| `COOKIE_SECRET` | Chave secreta de cookie |
+| `FRONTEND_URL` | URL do seu frontend no Vercel/Render |
+| `API_URL` | URL do seu backend no Render |
+
 5. O comando de build executa: `npm install && npx prisma generate && npx prisma migrate deploy`
 6. O comando de start executa: `npm start`
+
+**Checklist antes do deploy:**
+- [ ] Banco PostgreSQL criado no Render
+- [ ] `DATABASE_URL` configurada
+- [ ] `FRONTEND_URL` configurada
+- [ ] `npm run build` testado localmente
+- [ ] `npx prisma migrate deploy` testado com banco real
 
 O frontend pode ser hospedado separadamente no Vercel — veja o arquivo `DEPLOY_VERCEL.md`.
 
