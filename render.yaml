@@ -19,7 +19,7 @@ services:
     plan: free
     branch: main
     rootDir: backend
-    buildCommand: "npm install && npx prisma generate && npm run build && npx prisma migrate deploy"
+    buildCommand: "npm install --workspaces=false && npx prisma generate && npm run build && npx prisma migrate deploy"
     startCommand: "npm start"
     healthCheckPath: /health
     envVars:
