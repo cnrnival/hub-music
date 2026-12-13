@@ -85,16 +85,77 @@ export function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile
             </Button>
           </div>
 
-          {/* Auth prompt */}
-          <div className="flex-1 flex flex-col items-center justify-center p-4 text-center">
-            <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mb-4">
-              <Music className="w-8 h-8 text-primary" />
+          {/* Main Navigation */}
+          <nav className="flex-1 overflow-y-auto px-2 py-4 space-y-1" aria-label="Navegação principal">
+            {mainNavItems.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={onCloseMobile}
+                className={({ isActive }) => cn(
+                  'flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors',
+                  'text-text-secondary hover:text-text-primary hover:bg-background-hover',
+                  isActive && 'bg-background-hover text-text-primary',
+                  collapsed && 'justify-center'
+                )}
+                aria-label={item.tooltip}
+                title={collapsed ? item.tooltip : undefined}
+              >
+                <item.icon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                {!collapsed && <span className="font-medium truncate">{item.label}</span>}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Discover section */}
+          {!collapsed && (
+            <div className="px-4 py-4 border-t border-border">
+              <h4 className="px-3 py-2 text-xs font-semibold text-text-muted uppercase tracking-wider">
+                Descubra
+              </h4>
+              <div className="space-y-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-start gap-2 text-text-secondary hover:text-primary hover:bg-background-hover"
+                  onClick={() => { onCloseMobile?.(); window.location.href = '/search'; }}
+                >
+                  <Search className="w-4 h-4" />
+                  Buscar músicas
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-start gap-2 text-text-secondary hover:text-primary hover:bg-background-hover"
+                  onClick={() => { onCloseMobile?.(); window.location.href = '/search'; }}
+                >
+                  <Music className="w-4 h-4" />
+                  Gêneros populares
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-start gap-2 text-text-secondary hover:text-primary hover:bg-background-hover"
+                  onClick={() => { onCloseMobile?.(); window.location.href = '/search'; }}
+                >
+                  <ListMusic className="w-4 h-4" />
+                  Playlists em destaque
+                </Button>
+              </div>
             </div>
-            <h3 className="text-heading-sm font-bold mb-2">Faça login para continuar</h3>
-            <p className="text-text-secondary text-sm mb-6 max-w-xs">
-              Acesse sua biblioteca, playlists e descubra novas músicas
-            </p>
-            <div className="flex flex-col gap-2 w-full max-w-xs">
+          )}
+
+          {/* Login CTA */}
+          <div className="p-4 border-t border-border">
+            <div className="flex flex-col items-center justify-center gap-2 text-center">
+              <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center mx-auto">
+                <Music className="w-6 h-6 text-primary" />
+              </div>
+              <p className="text-text-secondary text-sm">
+                Faça login para salvar sua biblioteca e playlists.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 mt-3">
               <Button size="lg" onClick={() => { onCloseMobile?.(); window.location.href = '/login'; }}>
                 Entrar
               </Button>

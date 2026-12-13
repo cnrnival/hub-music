@@ -44,8 +44,10 @@ const updateTrackSchema = z.object({
   visibility: z.enum(['PUBLIC', 'PRIVATE']).optional()
 });
 
-export async function tracksRoutes(fastify: FastifyInstance) {
-  // List tracks
+export async function tracksRoutes(fastify: FastifyInstance, opts: { authRoutes?: boolean } = {}) {
+  const { authRoutes = false } = opts;
+
+  // List tracks — público
   fastify.get('/', {
     schema: {
       querystring: {
@@ -231,94 +233,97 @@ export async function tracksRoutes(fastify: FastifyInstance) {
     return reply.redirect(302, track.audioUrl);
   });
 
-  // Create track (upload)
-  fastify.post('/', {
-    schema: {
-      consumes: ['multipart/form-data'],
-      body: {
-        type: 'object',
-        required: ['title', 'artist'],
-        properties: {
-          title: { type: 'string', minLength: 1, maxLength: 200 },
-          artist: { type: 'string', minLength: 1, maxLength: 200 },
-          genreId: { type: 'string', format: 'uuid' },
-          description: { type: 'string' },
-          visibility: { type: 'string', enum: ['PUBLIC', 'PRIVATE'], default: 'PUBLIC' },
-          file: { type: 'string', format: 'binary' }
+  // Rotas protegidas (requerem autenticação)
+  if (authRoutes) {
+    // Create track (upload)
+    fastify.post('/', {
+      schema: {
+        consumes: ['multipart/form-data'],
+        body: {
+          type: 'object',
+          required: ['title', 'artist'],
+          properties: {
+            title: { type: 'string', minLength: 1, maxLength: 200 },
+            artist: { type: 'string', minLength: 1, maxLength: 200 },
+            genreId: { type: 'string', format: 'uuid' },
+            description: { type: 'string' },
+            visibility: { type: 'string', enum: ['PUBLIC', 'PRIVATE'], default: 'PUBLIC' },
+            file: { type: 'string', format: 'binary' }
+          }
         }
       }
-    }
-  }, async (request: FastifyRequest, reply: FastifyReply) => {
-    // Upload de áudio local não suportado — apenas APIs públicas
-    reply.status(501).send({ error: 'Upload de áudio local não suportado. Use apenas APIs públicas.' });
-  });
-
-  // Update track
-  fastify.patch('/:id', {
-    schema: {
-      params: {
-        type: 'object',
-        properties: { id: { type: 'string', format: 'uuid' } },
-        required: ['id']
-      }
-    }
-  }, async (request: FastifyRequest, reply: FastifyReply) => {
-    const { id } = request.params as { id: string };
-    const userId = (request as any).user?.id;
-    const body = updateTrackSchema.parse(request.body);
-
-    const track = await prisma.track.findUnique({
-      where: { id }
+    }, async (request: FastifyRequest, reply: FastifyReply) => {
+      // Upload de áudio local não suportado — apenas APIs públicas
+      reply.status(501).send({ error: 'Upload de áudio local não suportado. Use apenas APIs públicas.' });
     });
 
-    if (!track) {
-      throw new NotFoundError('Faixa não encontrada');
-    }
-
-    if (track.userId !== userId) {
-      throw new ForbiddenError('Você não tem permissão para editar esta faixa');
-    }
-
-    const updated = await prisma.track.update({
-      where: { id },
-      data: body,
-      include: {
-        user: { select: { id: true, username: true, displayName: true, avatarUrl: true } },
-        genre: { select: { id: true, name: true, slug: true } }
+    // Update track
+    fastify.patch('/:id', {
+      schema: {
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string', format: 'uuid' } },
+          required: ['id']
+        }
       }
+    }, async (request: FastifyRequest, reply: FastifyReply) => {
+      const { id } = request.params as { id: string };
+      const userId = (request as any).user?.id;
+      const body = updateTrackSchema.parse(request.body);
+
+      const track = await prisma.track.findUnique({
+        where: { id }
+      });
+
+      if (!track) {
+        throw new NotFoundError('Faixa não encontrada');
+      }
+
+      if (track.userId !== userId) {
+        throw new ForbiddenError('Você não tem permissão para editar esta faixa');
+      }
+
+      const updated = await prisma.track.update({
+        where: { id },
+        data: body,
+        include: {
+          user: { select: { id: true, username: true, displayName: true, avatarUrl: true } },
+          genre: { select: { id: true, name: true, slug: true } }
+        }
+      });
+
+      return { track: updated };
     });
 
-    return { track: updated };
-  });
-
-  // Delete track
-  fastify.delete('/:id', {
-    schema: {
-      params: {
-        type: 'object',
-        properties: { id: { type: 'string', format: 'uuid' } },
-        required: ['id']
+    // Delete track
+    fastify.delete('/:id', {
+      schema: {
+        params: {
+          type: 'object',
+          properties: { id: { type: 'string', format: 'uuid' } },
+          required: ['id']
+        }
       }
-    }
-  }, async (request: FastifyRequest, reply: FastifyReply) => {
-    const { id } = request.params as { id: string };
-    const userId = (request as any).user?.id;
+    }, async (request: FastifyRequest, reply: FastifyReply) => {
+      const { id } = request.params as { id: string };
+      const userId = (request as any).user?.id;
 
-    const track = await prisma.track.findUnique({
-      where: { id }
+      const track = await prisma.track.findUnique({
+        where: { id }
+      });
+
+      if (!track) {
+        throw new NotFoundError('Faixa não encontrada');
+      }
+
+      if (track.userId !== userId) {
+        throw new ForbiddenError('Você não tem permissão para excluir esta faixa');
+      }
+
+      // Sem storage local — apenas remove do banco de dados
+      await prisma.track.delete({ where: { id } });
+
+      return { message: 'Faixa excluída com sucesso' };
     });
-
-    if (!track) {
-      throw new NotFoundError('Faixa não encontrada');
-    }
-
-    if (track.userId !== userId) {
-      throw new ForbiddenError('Você não tem permissão para excluir esta faixa');
-    }
-
-    // Sem storage local — apenas remove do banco de dados
-    await prisma.track.delete({ where: { id } });
-
-    return { message: 'Faixa excluída com sucesso' };
-  });
+  }
 }

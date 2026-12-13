@@ -181,13 +181,14 @@ async function setupRoutes() {
   await app.register(async function (fastify) {
     fastify.register(authRoutes, { prefix: '/auth' });
     fastify.register(searchRoutes, { prefix: '/search' });
+    fastify.register(tracksRoutes, { prefix: '/tracks', authRoutes: false });
     fastify.register(publicApiRoutes, { prefix: '/public' });
   }, { prefix: '/api' });
 
   // Protected routes (authentication required)
   await app.register(async function (fastify) {
     fastify.addHook('onRequest', authMiddleware);
-    fastify.register(tracksRoutes, { prefix: '/tracks' });
+    fastify.register(tracksRoutes, { prefix: '/tracks', authRoutes: true });
     fastify.register(playlistsRoutes, { prefix: '/playlists' });
     fastify.register(socialRoutes, { prefix: '' });
   }, { prefix: '/api' });

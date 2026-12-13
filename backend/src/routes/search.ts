@@ -249,6 +249,48 @@ export async function searchRoutes(fastify: FastifyInstance) {
     };
   });
 
+  // Get artists for browse (public)
+  fastify.get('/artists', {
+    schema: {
+      querystring: {
+        type: 'object',
+        properties: {
+          q: { type: 'string', minLength: 1, maxLength: 100 },
+          page: { type: 'number', minimum: 1, default: 1 },
+          limit: { type: 'number', minimum: 1, maximum: 50, default: 50 }
+        }
+      }
+    }
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
+    const { q, page, limit } = request.query as { q?: string; page?: number; limit?: number };
+
+    const where: any = {
+      accountType: { in: ['ARTIST', 'BOTH'] }
+    };
+    if (q) {
+      where.OR = [
+        { username: { contains: q, mode: 'insensitive' } },
+        { displayName: { contains: q, mode: 'insensitive' } }
+      ];
+    }
+
+    const [artists, total] = await Promise.all([
+      prisma.user.findMany({
+        where,
+        select: { id: true, username: true, displayName: true, avatarUrl: true, bio: true },
+        orderBy: { createdAt: 'desc' },
+        skip: ((page || 1) - 1) * (limit || 50),
+        take: limit || 50
+      }),
+      prisma.user.count({ where })
+    ]);
+
+    return {
+      artists,
+      pagination: { page: page || 1, limit: limit || 50, total, totalPages: Math.ceil(total / (limit || 50)) }
+    };
+  });
+
   // Get genres for filter
   fastify.get('/genres', async (_request: FastifyRequest, reply: FastifyReply) => {
     const genres = await prisma.genre.findMany({

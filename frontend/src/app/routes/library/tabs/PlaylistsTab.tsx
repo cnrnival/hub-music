@@ -11,7 +11,6 @@ import { useMemo } from 'react';
 import { toApiSortBy } from '@/lib/utils';
 import { api } from '@/lib/api';
 import { useLibraryStore } from '@/state/libraryStore';
-import { usePlayer } from '@/hooks/player/usePlayer';
 import { PlaylistCard } from '@/components/playlist/PlaylistCard';
 import { PlaylistRow } from '@/components/playlist/PlaylistRow';
 import { PlaylistSkeleton } from '@/components/playlist/PlaylistSkeleton';
@@ -20,7 +19,6 @@ import { Plus, ListMusic } from 'lucide-react';
 import { Button } from '@/ui/button';
 
 export function PlaylistsTab() {
-  const { play } = usePlayer();
   const { viewMode, filters, sortBy, sortOrder } = useLibraryStore();
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError } = useInfiniteQuery({

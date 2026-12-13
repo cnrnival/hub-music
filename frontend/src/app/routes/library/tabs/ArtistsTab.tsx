@@ -23,8 +23,9 @@ export function ArtistsTab() {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError } = useInfiniteQuery({
     queryKey: ['library', 'artists', filters, sortBy, sortOrder],
     queryFn: async ({ pageParam = 1 }) => {
-      const response = await api.axios.get(`/users/me/following`, {
-        params: { page: pageParam, limit: 50 },
+      // Busca artistas públicos — não exige autenticação
+      const response = await api.axios.get('/search/artists', {
+        params: { q: '', limit: 50, page: pageParam },
       });
       return response.data;
     },
