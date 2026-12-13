@@ -13,6 +13,14 @@ import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'ax
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
 const API_BASE = API_URL;
 
+if (!API_URL && import.meta.env.PROD) {
+  // eslint-disable-next-line no-console
+  console.warn(
+    '[Hub Music] VITE_API_URL não definida. Requisições à API podem falhar em produção. ' +
+    'Configure esta variável no Vercel apontando para o backend do Render.'
+  );
+}
+
 class ApiClient {
   private client: AxiosInstance;
 

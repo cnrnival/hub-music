@@ -1,12 +1,14 @@
 /**
  * Hub Music - Search Routes
- * Rotas de busca: unificada (Deefer + APIs públicas), sugestões, tendências, gêneros
- * Search routes: unified (public APIs + Deezer), suggestions, trending, genres
+ * Rotas de busca: unificada (banco local + APIs públicas), sugestões, tendências, gêneros
+ * Search routes: unified (local DB + public APIs), suggestions, trending, genres
  * 
  * @languages pt-BR / en-US
  *
- * Note: Busca local não suportada — apenas APIs públicas (Deezer, Free To Use, Jamendo, LRCLIB).
- * Note: Local search not supported — only public APIs (Deezer, Free To Use, Jamendo, LRCLIB).
+ * Note: Suporta busca local no Prisma e proxy para APIs públicas (Deezer).
+ * As APIs públicas usadas não exigem chave de acesso, ou usam apenas chaves gratuitas.
+ * Note: Supports local search in Prisma and proxy for public APIs (Deezer).
+ * Public APIs used require no access key, or only free keys.
  */
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
